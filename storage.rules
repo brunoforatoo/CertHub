@@ -1,0 +1,29 @@
+rules_version = '2';
+
+// Todos os arquivos são privados. O acesso público acontece somente
+// através da Cloud Function `sharedFile`, que usa o Admin SDK depois de
+// validar o compartilhamento.
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    match /users/{uid}/certificates/{certId}/{fileName} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+
+      function validUpload() {
+        return request.resource.size > 0
+          && request.resource.size <= 10 * 1024 * 1024
+          && request.resource.contentType.matches('application/pdf|image/png|image/jpeg');
+      }
+
+      allow read, delete: if isOwner();
+      allow create: if isOwner() && validUpload();
+      allow update: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

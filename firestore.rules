@@ -1,0 +1,148 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- Helpers ----------
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function isDate(value) {
+      return value is string && value.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function optionalString(value, max) {
+      return value == null || (value is string && value.size() <= max);
+    }
+
+    function validTimestamps(data) {
+      return data.updatedAt == request.time
+        && (request.method == 'create'
+              ? data.createdAt == request.time
+              : data.createdAt == resource.data.createdAt);
+    }
+
+    // ---------- Perfil ----------
+    match /users/{uid} {
+      allow read: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && request.resource.data.keys().hasOnly(['displayName', 'email', 'createdAt', 'updatedAt'])
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() <= 100
+        && optionalString(request.resource.data.email, 254)
+        && validTimestamps(request.resource.data);
+      allow delete: if false;
+
+      // ---------- Categorias ----------
+      match /categories/{categoryId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && request.resource.data.keys().hasOnly(['name', 'color', 'createdAt', 'updatedAt'])
+          && request.resource.data.name is string
+          && request.resource.data.name.size() > 0
+          && request.resource.data.name.size() <= 50
+          && request.resource.data.color is string
+          && request.resource.data.color.matches('^#[0-9a-fA-F]{6}$')
+          && validTimestamps(request.resource.data);
+      }
+
+      // ---------- Certificados ----------
+      match /certificates/{certId} {
+        function validFile(file) {
+          return file is map
+            && file.keys().hasOnly(['path', 'name', 'contentType', 'size'])
+            && file.keys().hasAll(['path', 'name', 'contentType', 'size'])
+            // O arquivo precisa estar dentro da pasta privada deste usuário/certificado.
+            && file.path is string
+            && file.path.matches('^users/' + uid + '/certificates/' + certId + '/[^/]+$')
+            && file.name is string && file.name.size() > 0 && file.name.size() <= 255
+            && file.contentType in ['application/pdf', 'image/png', 'image/jpeg']
+            && file.size is int && file.size > 0 && file.size <= 10 * 1024 * 1024;
+        }
+
+        function validCertificate(data) {
+          return data.keys().hasOnly([
+              'title', 'issuer', 'issueDate', 'expirationDate', 'hours', 'credentialId',
+              'credentialUrl', 'description', 'categoryId', 'tags', 'file', 'createdAt', 'updatedAt'
+            ])
+            && data.keys().hasAll(['title', 'issuer', 'issueDate', 'file', 'tags', 'createdAt', 'updatedAt'])
+            && data.title is string && data.title.size() > 0 && data.title.size() <= 150
+            && data.issuer is string && data.issuer.size() > 0 && data.issuer.size() <= 150
+            && isDate(data.issueDate)
+            && (data.get('expirationDate', null) == null || isDate(data.expirationDate))
+            && (data.get('hours', null) == null || (data.hours is number && data.hours >= 0 && data.hours <= 100000))
+            && optionalString(data.get('credentialId', null), 150)
+            && optionalString(data.get('credentialUrl', null), 500)
+            && optionalString(data.get('description', null), 2000)
+            && optionalString(data.get('categoryId', null), 100)
+            && data.tags is list && data.tags.size() <= 20
+            && validFile(data.file)
+            && validTimestamps(data);
+        }
+
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validCertificate(request.resource.data);
+      }
+    }
+
+    // ---------- Compartilhamentos ----------
+    // Documento público (somente leitura por ID) com uma cópia dos metadados
+    // exibidos. Os arquivos NUNCA ficam públicos: são entregues pela Cloud
+    // Function `sharedFile`, que valida o link a cada requisição.
+    match /shares/{shareId} {
+      function isAvailable(data) {
+        return data.active == true
+          && (data.expiresAt == null || data.expiresAt > request.time);
+      }
+
+      function validItem(item) {
+        return item is map && item.id is string && item.title is string;
+      }
+
+      function validShare(data) {
+        return data.keys().hasOnly([
+            'ownerId', 'ownerName', 'type', 'title', 'description', 'certificateIds',
+            'items', 'allowDownload', 'active', 'expiresAt', 'createdAt', 'updatedAt'
+          ])
+          && data.keys().hasAll([
+            'ownerId', 'ownerName', 'type', 'title', 'description', 'certificateIds',
+            'items', 'allowDownload', 'active', 'expiresAt', 'createdAt', 'updatedAt'
+          ])
+          && data.ownerId == request.auth.uid
+          && data.ownerName is string && data.ownerName.size() <= 100
+          && data.type in ['certificate', 'collection']
+          && data.title is string && data.title.size() > 0 && data.title.size() <= 120
+          && data.description is string && data.description.size() <= 1000
+          && data.certificateIds is list
+          && data.certificateIds.size() >= 1 && data.certificateIds.size() <= 200
+          && (data.type == 'collection' || data.certificateIds.size() == 1)
+          && data.items is list && data.items.size() == data.certificateIds.size()
+          && validItem(data.items[0])
+          && data.allowDownload is bool
+          && data.active is bool
+          && (data.expiresAt == null || data.expiresAt is timestamp)
+          && validTimestamps(data);
+      }
+
+      // Qualquer pessoa com o link lê um compartilhamento ativo e não expirado.
+      allow get: if isAvailable(resource.data) || isOwner(resource.data.ownerId);
+      // Listagem só para o dono (a consulta precisa filtrar por ownerId).
+      allow list: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if signedIn() && validShare(request.resource.data);
+      allow update: if isOwner(resource.data.ownerId)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && validShare(request.resource.data);
+      allow delete: if isOwner(resource.data.ownerId);
+    }
+
+    // Todo o resto é negado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

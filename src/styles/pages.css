@@ -1,0 +1,64 @@
+/* ---------- Painel ---------- */
+.stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+@media (max-width: 1000px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.stat-card {
+  display: flex; flex-direction: column; gap: 0.25rem;
+  padding: 1.1rem; text-decoration: none; color: inherit;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.stat-card:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
+.stat-card__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); margin-bottom: 0.4rem; }
+.stat-card__value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+.stat-card__label { font-size: 0.85rem; }
+
+.dashboard-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem; align-items: start; }
+.dashboard-side { display: flex; flex-direction: column; gap: 1rem; }
+.dashboard-side .card + .card { margin-top: 0; }
+@media (max-width: 1100px) { .dashboard-grid { grid-template-columns: 1fr; } }
+
+.bar-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
+.bar-list__row { display: flex; justify-content: space-between; gap: 0.5rem; text-decoration: none; color: inherit; font-size: 0.9rem; }
+.bar-list__row:hover .bar-list__label { color: var(--primary); }
+.bar-list__value { font-weight: 700; }
+.bar-list__track { height: 6px; margin-top: 0.3rem; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.bar-list__bar { height: 100%; border-radius: 99px; }
+
+/* ---------- Detalhe ---------- */
+.detail-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.detail-layout { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 1rem; align-items: start; }
+.detail-aside { display: flex; flex-direction: column; gap: 1rem; }
+.detail-title { font-size: 1.25rem; }
+.related-shares { border-top: 1px solid var(--border); padding-top: 1rem; }
+@media (max-width: 1000px) { .detail-layout { grid-template-columns: 1fr; } }
+
+/* ---------- Categorias ---------- */
+.category-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
+.category-card {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.category-card__main { display: flex; align-items: center; gap: 0.65rem; flex: 1; min-width: 0; padding: 0.5rem 0; text-decoration: none; color: inherit; }
+.category-card__main strong { overflow-wrap: anywhere; }
+.category-card__dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); flex: none; }
+.category-card__actions { display: flex; }
+
+/* ---------- Página pública ---------- */
+.public-intro { display: flex; flex-direction: column; gap: 0.4rem; }
+.public-intro h1 { font-size: clamp(1.4rem, 4vw, 2rem); }
+.public-intro__description { white-space: pre-wrap; max-width: 720px; }
+.public-intro p { display: flex; align-items: center; gap: 0.3rem; }
+.public-document { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 1rem; align-items: start; }
+.public-document__info { display: flex; flex-direction: column; gap: 1rem; }
+@media (max-width: 960px) { .public-document { grid-template-columns: 1fr; } }
+
+.public-collection { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0.75rem; }
+.public-collection__item {
+  display: flex; align-items: center; gap: 0.85rem; width: 100%; text-align: left;
+  padding: 0.9rem; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.public-collection__item:hover { border-color: var(--primary); }
+.public-collection__text { display: flex; flex-direction: column; min-width: 0; }
+.back-link { align-self: flex-start; }

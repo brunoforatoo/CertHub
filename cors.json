@@ -1,0 +1,7 @@
+[
+  {
+    "origin": ["http://localhost:5173", "https://SEU-PROJECT-ID.web.app", "https://SEU-PROJECT-ID.firebaseapp.com"],
+    "method": ["GET"],
+    "maxAgeSeconds": 3600
+  }
+]

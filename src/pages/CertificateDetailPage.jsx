@@ -5,7 +5,8 @@ import { useData } from '../contexts/DataContext';
 import { useToast } from '../contexts/ToastContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useCertificateActions } from '../hooks/useCertificateActions';
-import { fetchPrivateFile } from '../services/storage';
+import { readFile } from '../services/fileStore';
+import { useAuth } from '../contexts/AuthContext';
 import { getShareUrl } from '../services/shares';
 import { saveBlob } from '../utils/files';
 import { formatFileSize, fileTypeLabel } from '../utils/format';
@@ -18,6 +19,7 @@ import NotFoundPage from './NotFoundPage';
 
 export default function CertificateDetailPage() {
   const { id } = useParams();
+  const { user } = useAuth();
   const { certificates, categoriesById, shares, loading } = useData();
   const toast = useToast();
   const actions = useCertificateActions({ redirectAfterDelete: '/certificados' });
@@ -33,7 +35,7 @@ export default function CertificateDetailPage() {
   const handleDownload = async () => {
     setDownloading(true);
     try {
-      saveBlob(await fetchPrivateFile(cert.file.path), cert.file.name);
+      saveBlob(await readFile(user.uid, cert.id, cert.file), cert.file.name);
     } catch (err) {
       toast.error(getErrorMessage(err, 'Não foi possível baixar o arquivo.'));
     } finally {
@@ -55,8 +57,8 @@ export default function CertificateDetailPage() {
 
       <div className="detail-layout">
         <DocumentViewer
-          loadKey={cert.file.path}
-          loadBlob={() => fetchPrivateFile(cert.file.path)}
+          loadKey={cert.file.id}
+          loadBlob={() => readFile(user.uid, cert.id, cert.file)}
           contentType={cert.file.contentType}
           title={cert.title}
         />

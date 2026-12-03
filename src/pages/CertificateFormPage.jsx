@@ -25,7 +25,7 @@ export default function CertificateFormPage() {
   const [submitting, setSubmitting] = useState(false);
   const [progress, setProgress] = useState(null);
   const [error, setError] = useState('');
-  const cancelUpload = useRef(null);
+  const uploadController = useRef(null);
 
   const current = isEdit ? certificates.find((c) => c.id === id) : null;
 
@@ -36,7 +36,8 @@ export default function CertificateFormPage() {
     setError('');
     setSubmitting(true);
     setProgress(file ? 0 : null);
-    const options = { onProgress: setProgress, onCancelReady: (cancel) => { cancelUpload.current = cancel; } };
+    uploadController.current = new AbortController();
+    const options = { onProgress: setProgress, signal: uploadController.current.signal };
     try {
       const data = toCertificateData(values);
       if (isEdit) {
@@ -49,17 +50,17 @@ export default function CertificateFormPage() {
         navigate(`/certificados/${newId}`, { replace: true });
       }
     } catch (err) {
-      if (err.code !== 'storage/canceled') setError(getErrorMessage(err));
+      if (err.code !== 'upload-canceled') setError(getErrorMessage(err));
       setSubmitting(false);
       setProgress(null);
     } finally {
-      cancelUpload.current = null;
+      uploadController.current = null;
     }
   };
 
   const handleCancel = () => {
-    if (submitting && cancelUpload.current) {
-      cancelUpload.current();
+    if (submitting && uploadController.current) {
+      uploadController.current.abort();
       return;
     }
     if (!submitting) navigate(-1);

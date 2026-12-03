@@ -55,20 +55,23 @@ service cloud.firestore {
       match /certificates/{certId} {
         function validFile(file) {
           return file is map
-            && file.keys().hasOnly(['path', 'name', 'contentType', 'size'])
-            && file.keys().hasAll(['path', 'name', 'contentType', 'size'])
-            // O arquivo precisa estar dentro da pasta privada deste usuário/certificado.
-            && file.path is string
-            && file.path.matches('^users/' + uid + '/certificates/' + certId + '/[^/]+$')
+            && file.keys().hasOnly(['id', 'name', 'contentType', 'size', 'chunks'])
+            && file.keys().hasAll(['id', 'name', 'contentType', 'size', 'chunks'])
+            && file.id is string && file.id.matches('^[A-Za-z0-9]{16}$')
             && file.name is string && file.name.size() > 0 && file.name.size() <= 255
             && file.contentType in ['application/pdf', 'image/png', 'image/jpeg']
-            && file.size is int && file.size > 0 && file.size <= 10 * 1024 * 1024;
+            && file.size is int && file.size > 0 && file.size <= 10 * 1024 * 1024
+            // Quantidade de pedaços coerente com o tamanho (768 KiB cada).
+            && file.chunks is int && file.chunks >= 1 && file.chunks <= 14
+            && file.chunks * 786432 >= file.size
+            && (file.chunks - 1) * 786432 < file.size;
         }
 
         function validCertificate(data) {
           return data.keys().hasOnly([
               'title', 'issuer', 'issueDate', 'expirationDate', 'hours', 'credentialId',
-              'credentialUrl', 'description', 'categoryId', 'tags', 'file', 'createdAt', 'updatedAt'
+              'credentialUrl', 'description', 'categoryId', 'tags', 'file', 'publicUntil',
+              'createdAt', 'updatedAt'
             ])
             && data.keys().hasAll(['title', 'issuer', 'issueDate', 'file', 'tags', 'createdAt', 'updatedAt'])
             && data.title is string && data.title.size() > 0 && data.title.size() <= 150
@@ -80,6 +83,7 @@ service cloud.firestore {
             && optionalString(data.get('credentialUrl', null), 500)
             && optionalString(data.get('description', null), 2000)
             && optionalString(data.get('categoryId', null), 100)
+            && (data.get('publicUntil', null) == null || data.publicUntil is timestamp)
             && data.tags is list && data.tags.size() <= 20
             && validFile(data.file)
             && validTimestamps(data);
@@ -87,13 +91,34 @@ service cloud.firestore {
 
         allow read, delete: if isOwner(uid);
         allow create, update: if isOwner(uid) && validCertificate(request.resource.data);
+
+        // ---------- Arquivos (em pedaços) ----------
+        // Nunca são públicos por padrão. Um visitante só lê um pedaço (por ID,
+        // sem listar) enquanto o certificado tiver um compartilhamento ativo e
+        // não expirado — indicado por `publicUntil`, mantido pelo dono.
+        match /chunks/{chunkId} {
+          function sharedPublicly() {
+            let cert = get(/databases/$(database)/documents/users/$(uid)/certificates/$(certId)).data;
+            return cert.get('publicUntil', null) != null && cert.publicUntil > request.time;
+          }
+
+          allow read, delete: if isOwner(uid);
+          allow get: if sharedPublicly();
+          allow create: if isOwner(uid)
+            && chunkId.matches('^[A-Za-z0-9]{16}-[0-9]{3}$')
+            && request.resource.data.keys().hasOnly(['data'])
+            && request.resource.data.data is bytes
+            && request.resource.data.data.size() > 0
+            && request.resource.data.data.size() <= 786432;
+          allow update: if false;
+        }
       }
     }
 
     // ---------- Compartilhamentos ----------
     // Documento público (somente leitura por ID) com uma cópia dos metadados
-    // exibidos. Os arquivos NUNCA ficam públicos: são entregues pela Cloud
-    // Function `sharedFile`, que valida o link a cada requisição.
+    // exibidos. Ao criar, alterar, ativar/desativar ou excluir um link, o app
+    // recalcula no mesmo lote o `publicUntil` dos certificados envolvidos.
     match /shares/{shareId} {
       function isAvailable(data) {
         return data.active == true

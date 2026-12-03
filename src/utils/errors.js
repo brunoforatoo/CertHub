@@ -12,11 +12,8 @@ const MESSAGES = {
   'auth/operation-not-allowed': 'Este método de login não está habilitado no Firebase.',
   'auth/requires-recent-login': 'Por segurança, entre novamente para concluir esta ação.',
   'permission-denied': 'Você não tem permissão para esta ação.',
-  'storage/unauthorized': 'Envio não autorizado. Verifique o tipo e o tamanho do arquivo.',
-  'storage/canceled': 'Envio cancelado.',
-  'storage/quota-exceeded': 'Cota de armazenamento excedida.',
-  'storage/object-not-found': 'Arquivo não encontrado.',
-  'storage/retry-limit-exceeded': 'Tempo de envio esgotado. Tente novamente.',
+  'resource-exhausted': 'Limite diário do plano gratuito atingido. Tente novamente amanhã.',
+  'upload-canceled': 'Envio cancelado.',
   unavailable: 'Serviço indisponível no momento. Tente novamente.',
 };
 

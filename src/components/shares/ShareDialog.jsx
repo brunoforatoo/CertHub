@@ -26,7 +26,7 @@ function timestampToISO(ts) {
  */
 export default function ShareDialog({ open, onClose, type, certificate, share }) {
   const { user } = useAuth();
-  const { certificates } = useData();
+  const { certificates, shares } = useData();
   const toast = useToast();
   const copy = useCopyToClipboard();
   const isEdit = Boolean(share);
@@ -64,11 +64,11 @@ export default function ShareDialog({ open, onClose, type, certificate, share })
     try {
       const payload = { ...values, certificates: selected };
       if (isEdit) {
-        await updateShare(share.id, payload);
+        await updateShare(share, payload, shares);
         toast.success('Compartilhamento atualizado.');
         onClose();
       } else {
-        const id = await createShare(user, { ...payload, type: shareType });
+        const id = await createShare(user, { ...payload, type: shareType }, shares);
         setCreatedId(id);
       }
     } catch (err) {

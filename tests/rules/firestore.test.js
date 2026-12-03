@@ -1,10 +1,11 @@
 import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp, Timestamp } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp, Timestamp, Bytes } from 'firebase/firestore';
 import { createEnv } from './helpers';
 
 let env;
 const ALICE = 'alice';
+const FILE_ID = 'AbCdEfGh12345678';
 const BOB = 'bob';
 
 const certificate = (uid, certId, overrides = {}) => ({
@@ -18,7 +19,8 @@ const certificate = (uid, certId, overrides = {}) => ({
   description: null,
   categoryId: null,
   tags: [],
-  file: { path: `users/${uid}/certificates/${certId}/1-a.pdf`, name: 'a.pdf', contentType: 'application/pdf', size: 1000 },
+  file: { id: FILE_ID, name: 'a.pdf', contentType: 'application/pdf', size: 1000, chunks: 1 },
+  publicUntil: null,
   createdAt: serverTimestamp(),
   updatedAt: serverTimestamp(),
   ...overrides,
@@ -67,11 +69,14 @@ describe('certificados', () => {
     await assertFails(deleteDoc(doc(db(BOB), 'users/alice/certificates/c1')));
   });
 
-  it('rejeita caminho de arquivo fora da pasta do dono', async () => {
-    const ref = doc(db(BOB), 'users/bob/certificates/c9');
-    const data = certificate(BOB, 'c9');
-    data.file = { ...data.file, path: 'users/alice/certificates/c1/1-a.pdf' };
-    await assertFails(setDoc(ref, data));
+  it('rejeita metadados de arquivo incoerentes', async () => {
+    const ref = doc(db(ALICE), 'users/alice/certificates/c9');
+    const base = certificate(ALICE, 'c9');
+    // 2 MB não cabem em 1 pedaço de 768 KiB
+    await assertFails(setDoc(ref, { ...base, file: { ...base.file, size: 2 * 1024 * 1024 } }));
+    await assertFails(setDoc(ref, { ...base, file: { ...base.file, size: 20 * 1024 * 1024, chunks: 27 } }));
+    await assertFails(setDoc(ref, { ...base, file: { ...base.file, id: '../x' } }));
+    await assertSucceeds(setDoc(ref, { ...base, file: { ...base.file, size: 2 * 1024 * 1024, chunks: 3 } }));
   });
 
   it('rejeita tipo de arquivo, campos extras e dados inválidos', async () => {
@@ -152,5 +157,64 @@ describe('compartilhamentos', () => {
 
   it('coleções desconhecidas são negadas', async () => {
     await assertFails(setDoc(doc(db(ALICE), 'outros/x'), { a: 1 }));
+  });
+});
+
+describe('arquivos (pedaços no Firestore)', () => {
+  const CHUNK = `users/alice/certificates/c1/chunks/${FILE_ID}-000`;
+  const bytes = (n) => Bytes.fromUint8Array(new Uint8Array(n).fill(1));
+
+  async function seedCert(publicUntil) {
+    const now = Timestamp.now();
+    await seed('users/alice/certificates/c1', certificate(ALICE, 'c1', { publicUntil, createdAt: now, updatedAt: now }));
+    await seed(CHUNK, { data: bytes(10) });
+  }
+
+  it('dono envia pedaços válidos; outros não', async () => {
+    await assertSucceeds(setDoc(doc(db(ALICE), CHUNK), { data: bytes(10) }));
+    await assertFails(setDoc(doc(db(BOB), `users/alice/certificates/c1/chunks/${FILE_ID}-001`), { data: bytes(10) }));
+    await assertFails(setDoc(doc(db(null), `users/alice/certificates/c1/chunks/${FILE_ID}-002`), { data: bytes(10) }));
+  });
+
+  it('rejeita pedaço grande demais, com campos extras ou ID inválido', async () => {
+    await assertFails(setDoc(doc(db(ALICE), `users/alice/certificates/c1/chunks/${FILE_ID}-003`), { data: bytes(786433) }));
+    await assertFails(setDoc(doc(db(ALICE), `users/alice/certificates/c1/chunks/${FILE_ID}-004`), { data: bytes(10), x: 1 }));
+    await assertFails(setDoc(doc(db(ALICE), `users/alice/certificates/c1/chunks/${FILE_ID}-005`), { data: 'texto' }));
+    await assertFails(setDoc(doc(db(ALICE), 'users/alice/certificates/c1/chunks/qualquer'), { data: bytes(10) }));
+  });
+
+  it('pedaço não pode ser sobrescrito', async () => {
+    await seedCert(null);
+    await assertFails(setDoc(doc(db(ALICE), CHUNK), { data: bytes(20) }));
+  });
+
+  it('arquivo é privado quando não há link ativo', async () => {
+    await seedCert(null);
+    await assertSucceeds(getDoc(doc(db(ALICE), CHUNK)));
+    await assertFails(getDoc(doc(db(null), CHUNK)));
+    await assertFails(getDoc(doc(db(BOB), CHUNK)));
+  });
+
+  it('visitante lê enquanto há link ativo, e não depois que expira', async () => {
+    await seedCert(Timestamp.fromMillis(Date.now() + 60_000));
+    await assertSucceeds(getDoc(doc(db(null), CHUNK)));
+    await seedCert(Timestamp.fromMillis(Date.now() - 1000));
+    await assertFails(getDoc(doc(db(null), CHUNK)));
+  });
+
+  it('visitante nunca lista pedaços nem exclui', async () => {
+    await seedCert(Timestamp.fromMillis(Date.now() + 60_000));
+    await assertFails(getDocs(collection(db(null), 'users/alice/certificates/c1/chunks')));
+    await assertFails(deleteDoc(doc(db(null), CHUNK)));
+    await assertFails(deleteDoc(doc(db(BOB), CHUNK)));
+    await assertSucceeds(deleteDoc(doc(db(ALICE), CHUNK)));
+  });
+
+  it('somente o dono altera publicUntil', async () => {
+    await seedCert(null);
+    const future = Timestamp.fromMillis(Date.now() + 60_000);
+    await assertFails(updateDoc(doc(db(BOB), 'users/alice/certificates/c1'), { publicUntil: future, updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db(ALICE), 'users/alice/certificates/c1'), { publicUntil: future, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db(ALICE), 'users/alice/certificates/c1'), { publicUntil: 'sempre', updatedAt: serverTimestamp() }));
   });
 });

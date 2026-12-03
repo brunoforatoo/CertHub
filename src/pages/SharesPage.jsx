@@ -34,7 +34,7 @@ export default function SharesPage() {
   const toggle = async (share) => {
     setBusyId(share.id);
     try {
-      await setShareActive(share.id, !share.active);
+      await setShareActive(share, !share.active, shares);
       toast.success(share.active ? 'Link desativado. Ninguém mais consegue acessá-lo.' : 'Link reativado.');
     } catch (err) {
       toast.error(getErrorMessage(err));
@@ -45,7 +45,7 @@ export default function SharesPage() {
 
   const confirmDelete = async () => {
     try {
-      await deleteShare(deleting.id);
+      await deleteShare(deleting, shares);
       toast.success('Compartilhamento excluído.');
     } catch (err) {
       toast.error(getErrorMessage(err));

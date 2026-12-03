@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Download, FileText, Image as ImageIcon, LinkIcon, Clock } from 'lucide-react';
-import { getPublicShare, getSharedFileUrl, isShareExpired } from '../services/shares';
-import { fetchSharedFile } from '../services/publicFiles';
+import { getPublicShare, isShareExpired } from '../services/shares';
+import { readFile } from '../services/fileStore';
 import { getErrorMessage } from '../utils/errors';
-import { isPdf } from '../utils/files';
+import { isPdf, saveBlob } from '../utils/files';
 import { formatDate, fileTypeLabel } from '../utils/format';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import Logo from '../components/layout/Logo';
 import Spinner from '../components/ui/Spinner';
 import Alert from '../components/ui/Alert';
+import Button from '../components/ui/Button';
 import EmptyState from '../components/ui/EmptyState';
 import DocumentViewer from '../components/certificates/DocumentViewer';
 import CertificateDetails from '../components/certificates/CertificateDetails';
@@ -37,11 +38,29 @@ function PublicShell({ children }) {
 }
 
 function SharedDocument({ share, item }) {
+  const [downloading, setDownloading] = useState(false);
+  const [downloadError, setDownloadError] = useState('');
+  const file = { id: item.fileId, chunks: item.chunks, contentType: item.contentType };
+  const load = () => readFile(share.ownerId, item.id, file);
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    setDownloadError('');
+    try {
+      saveBlob(await load(), item.fileName);
+    } catch (error) {
+      setDownloadError(getErrorMessage(error, 'Não foi possível baixar o documento.'));
+    } finally {
+      setDownloading(false);
+    }
+  };
+
   return (
     <div className="public-document">
       <DocumentViewer
         loadKey={`${share.id}/${item.id}`}
-        loadBlob={() => fetchSharedFile(share.id, item.id)}
+        loadBlob={load}
+        errorMessage="Este documento não está disponível. O link pode ter sido desativado ou expirado." 
         contentType={item.contentType}
         title={item.title}
       />
@@ -50,10 +69,11 @@ function SharedDocument({ share, item }) {
         <CertificateDetails cert={item} />
         <p className="muted small">{fileTypeLabel(item.contentType)}</p>
         {share.allowDownload && (
-          <a className="btn btn--primary btn--md btn--block" href={getSharedFileUrl(share.id, item.id, { download: true })}>
-            <Download size={16} aria-hidden="true" /> <span>Baixar documento</span>
-          </a>
+          <Button icon={Download} onClick={handleDownload} loading={downloading} className="btn--block">
+            Baixar documento
+          </Button>
         )}
+        {downloadError && <Alert>{downloadError}</Alert>}
       </div>
     </div>
   );

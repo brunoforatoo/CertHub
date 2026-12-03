@@ -1,6 +1,6 @@
-import { collection, doc, onSnapshot, setDoc, deleteDoc, serverTimestamp } from 'firebase/firestore';
+import { collection, doc, onSnapshot, setDoc, writeBatch, serverTimestamp } from 'firebase/firestore';
 import { db } from '../firebase/config';
-import { uploadCertificateFile, deleteFile } from './storage';
+import { uploadFile, deleteFile, addChunkDeletes } from './fileStore';
 import { syncCertificateInShares, removeCertificateFromShares } from './shares';
 
 const certificatesRef = (uid) => collection(db, 'users', uid, 'certificates');
@@ -17,30 +17,24 @@ export function subscribeCertificates(uid, onData, onError) {
   );
 }
 
-/** Gera um ID novo para que o arquivo seja enviado antes do documento. */
-export function newCertificateId(uid) {
-  return doc(certificatesRef(uid)).id;
-}
-
 /**
  * Cria o certificado: envia o arquivo e grava os metadados.
  * Se a gravação falhar, o arquivo enviado é removido.
  */
-export async function createCertificate(uid, data, file, { onProgress, onCancelReady } = {}) {
-  const certId = newCertificateId(uid);
-  const upload = uploadCertificateFile(uid, certId, file, onProgress);
-  onCancelReady?.(upload.cancel);
-  const fileInfo = await upload.promise;
+export async function createCertificate(uid, data, file, { onProgress, signal } = {}) {
+  const certId = doc(certificatesRef(uid)).id;
+  const fileInfo = await uploadFile(uid, certId, file, { onProgress, signal });
 
   try {
     await setDoc(doc(db, 'users', uid, 'certificates', certId), {
       ...data,
       file: fileInfo,
+      publicUntil: null,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     });
   } catch (error) {
-    await deleteFile(fileInfo.path).catch(() => {});
+    await deleteFile(uid, certId, fileInfo).catch(() => {});
     throw error;
   }
   return certId;
@@ -50,24 +44,25 @@ export async function createCertificate(uid, data, file, { onProgress, onCancelR
  * Atualiza o certificado. Se houver novo arquivo, ele substitui o anterior,
  * que só é apagado depois que os metadados forem salvos.
  */
-export async function updateCertificate(uid, current, data, newFile, { onProgress, onCancelReady } = {}) {
-  let fileInfo = current.file;
-  if (newFile) {
-    const upload = uploadCertificateFile(uid, current.id, newFile, onProgress);
-    onCancelReady?.(upload.cancel);
-    fileInfo = await upload.promise;
-  }
+export async function updateCertificate(uid, current, data, newFile, { onProgress, signal } = {}) {
+  const fileInfo = newFile ? await uploadFile(uid, current.id, newFile, { onProgress, signal }) : current.file;
 
-  const updated = { ...data, file: fileInfo, createdAt: current.createdAt, updatedAt: serverTimestamp() };
   try {
-    await setDoc(doc(db, 'users', uid, 'certificates', current.id), updated);
+    await setDoc(doc(db, 'users', uid, 'certificates', current.id), {
+      ...data,
+      file: fileInfo,
+      // Mantém o acesso público dos links já existentes.
+      publicUntil: current.publicUntil ?? null,
+      createdAt: current.createdAt,
+      updatedAt: serverTimestamp(),
+    });
   } catch (error) {
-    if (newFile) await deleteFile(fileInfo.path).catch(() => {});
+    if (newFile) await deleteFile(uid, current.id, fileInfo).catch(() => {});
     throw error;
   }
 
-  if (newFile && current.file?.path && current.file.path !== fileInfo.path) {
-    await deleteFile(current.file.path).catch(() => {});
+  if (newFile && current.file?.id !== fileInfo.id) {
+    await deleteFile(uid, current.id, current.file).catch(() => {});
   }
   await syncCertificateInShares(uid, { id: current.id, ...data, file: fileInfo });
 }
@@ -75,6 +70,8 @@ export async function updateCertificate(uid, current, data, newFile, { onProgres
 /** Exclui certificado, arquivo e referências em compartilhamentos. */
 export async function deleteCertificate(uid, cert) {
   await removeCertificateFromShares(uid, cert.id);
-  await deleteDoc(doc(db, 'users', uid, 'certificates', cert.id));
-  if (cert.file?.path) await deleteFile(cert.file.path).catch(() => {});
+  const batch = writeBatch(db);
+  addChunkDeletes(batch, uid, cert.id, cert.file);
+  batch.delete(doc(db, 'users', uid, 'certificates', cert.id));
+  await batch.commit();
 }

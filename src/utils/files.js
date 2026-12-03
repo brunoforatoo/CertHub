@@ -28,19 +28,6 @@ export function validateFile(file) {
   return null;
 }
 
-/** Nome seguro para o objeto no Storage (o nome original fica nos metadados). */
-export function buildStorageFileName(originalName, timestamp = Date.now()) {
-  const ext = getExtension(originalName) || '';
-  const base = originalName
-    .slice(0, originalName.length - ext.length)
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-zA-Z0-9-_]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 60) || 'documento';
-  return `${timestamp}-${base}${ext}`;
-}
-
 export function isPdf(contentType) {
   return contentType === 'application/pdf';
 }

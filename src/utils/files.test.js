@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateFile, resolveContentType, buildStorageFileName, getExtension } from './files';
+import { validateFile, resolveContentType, getExtension } from './files';
 
 const fakeFile = (name, type, size = 1000) => ({ name, type, size });
 
@@ -34,12 +34,7 @@ describe('resolveContentType', () => {
   });
 });
 
-describe('buildStorageFileName', () => {
-  it('gera nome seguro mantendo a extensão', () => {
-    expect(buildStorageFileName('Certificação Avançada (2024).pdf', 123)).toBe('123-Certificacao-Avancada-2024.pdf');
-    expect(buildStorageFileName('../../etc/passwd.png', 1)).toBe('1-etc-passwd.png');
-    expect(buildStorageFileName('.pdf', 1)).toBe('1-documento.pdf');
-  });
+describe('getExtension', () => {
   it('extrai extensão em minúsculas', () => {
     expect(getExtension('A.PDF')).toBe('.pdf');
     expect(getExtension('semextensao')).toBe('');

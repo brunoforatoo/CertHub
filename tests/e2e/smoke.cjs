@@ -152,10 +152,12 @@ const errors = [];
   await vpage.locator('iframe.viewer__frame').waitFor();
   await vpage.getByRole('heading', { name: 'Desenvolvimento Web com React 19' }).waitFor();
   log('compartilhamento reflete o título editado');
-  const dl = vpage.getByRole('link', { name: 'Baixar documento' });
-  const dlHref = await dl.getAttribute('href');
-  const dlResp = await vpage.request.get(new URL(dlHref, BASE).toString());
-  log('visitante vê certificado; download ->', dlResp.status(), dlResp.headers()['content-disposition']);
+  const [download] = await Promise.all([
+    vpage.waitForEvent('download'),
+    vpage.getByRole('button', { name: 'Baixar documento' }).click(),
+  ]);
+  const downloaded = fs.readFileSync(await download.path(), 'latin1');
+  log('visitante vê certificado; download ->', download.suggestedFilename(), downloaded.startsWith('%PDF') ? '(PDF íntegro)' : '(CONTEÚDO INVÁLIDO)');
   await vpage.screenshot({ path: `${OUT}/05-publico-individual.png` });
 
   await vpage.goto(collectionUrl);
@@ -164,15 +166,8 @@ const errors = [];
   await vpage.screenshot({ path: `${OUT}/06-publico-colecao.png` });
   await vpage.locator('.public-collection__item', { hasText: 'Bacharelado' }).click();
   await vpage.locator('iframe.viewer__frame').waitFor();
-  const hasDownload = await vpage.getByRole('link', { name: 'Baixar documento' }).count();
+  const hasDownload = await vpage.getByRole('button', { name: 'Baixar documento' }).count();
   log('coleção com', items, 'itens; arquivo substituído carregado; botão de download visível?', hasDownload > 0);
-  // Download forçado deve ser recusado pelo servidor
-  const shareId = collectionUrl.split('/s/')[1];
-  const certId = new URL(vpage.url()).searchParams.get('doc');
-  const forced = await vpage.request.get(`${BASE}/api/shared-file?share=${shareId}&cert=${certId}&download=1`);
-  log('download forçado em coleção sem download ->', forced.status());
-  const foreign = await vpage.request.get(`${BASE}/api/shared-file?share=${shareId}&cert=naoexiste`);
-  log('certificado fora do compartilhamento ->', foreign.status());
 
   // 11. Dono desativa link individual
   await page.goto(`${BASE}/compartilhamentos`);
@@ -181,9 +176,25 @@ const errors = [];
   log('link individual desativado');
   await vpage.goto(singleUrl);
   await vpage.getByRole('heading', { name: 'Link indisponível' }).waitFor();
-  const singleShareId = singleUrl.split('/s/')[1];
-  const r = await vpage.request.get(dlHref.startsWith('http') ? dlHref : BASE + dlHref);
-  log('visitante após desativação: página "Link indisponível"; arquivo ->', r.status());
+  log('visitante após desativação: página "Link indisponível"');
+
+  // O certificado continua na coleção ativa, então o arquivo segue acessível por ela.
+  await vpage.goto(collectionUrl);
+  await vpage.locator('.public-collection__item', { hasText: 'Desenvolvimento Web' }).click();
+  await vpage.locator('iframe.viewer__frame').waitFor();
+  log('mesmo certificado continua visível pela coleção ativa');
+
+  // Visitante com a página já aberta: depois que o dono desativa a coleção,
+  // as regras bloqueiam a leitura do arquivo.
+  await vpage.goto(collectionUrl);
+  await vpage.getByRole('heading', { name: 'Meu portfólio' }).waitFor();
+  await page.locator('.share-item', { hasText: 'Meu portfólio' }).getByRole('button', { name: /Desativar/ }).click();
+  await page.locator('.share-item', { hasText: 'Meu portfólio' }).getByText('Desativado').waitFor();
+  await vpage.locator('.public-collection__item', { hasText: 'Desenvolvimento Web' }).click();
+  await vpage.getByText('Este documento não está disponível').waitFor();
+  log('coleção desativada: leitura do arquivo bloqueada pelas regras');
+  await page.locator('.share-item', { hasText: 'Meu portfólio' }).getByRole('button', { name: /Reativar/ }).click();
+  await page.locator('.share-item', { hasText: 'Meu portfólio' }).getByText('Ativo').waitFor();
   await vpage.screenshot({ path: `${OUT}/07-link-desativado.png` });
 
   // 12. Mobile

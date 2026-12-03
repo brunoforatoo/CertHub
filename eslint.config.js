@@ -3,7 +3,7 @@ import globals from 'globals';
 import reactHooks from 'eslint-plugin-react-hooks';
 
 export default [
-  { ignores: ['dist', 'node_modules', 'functions/node_modules', 'coverage'] },
+  { ignores: ['dist', 'node_modules', 'coverage'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {
@@ -19,10 +19,5 @@ export default [
       'react-hooks/exhaustive-deps': 'warn',
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]', argsIgnorePattern: '^_' }],
     },
-  },
-  {
-    files: ['functions/**/*.js'],
-    ignores: ['functions/**/*.test.js'],
-    languageOptions: { sourceType: 'commonjs', globals: { ...globals.node } },
   },
 ];

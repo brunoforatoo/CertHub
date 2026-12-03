@@ -2,7 +2,8 @@
 
 Plataforma pessoal para armazenar, organizar, visualizar e compartilhar certificados, diplomas e documentos.
 
-**Stack:** React 19 + Vite · Firebase Authentication · Cloud Firestore · Cloud Storage · Cloud Functions (2ª geração) · Firebase Hosting.
+**Stack:** React 19 + Vite · Firebase Authentication · Cloud Firestore · Firebase Hosting.
+**Funciona no plano gratuito (Spark)**: não usa Cloud Storage nem Cloud Functions.
 
 ## Funcionalidades
 
@@ -11,71 +12,71 @@ Plataforma pessoal para armazenar, organizar, visualizar e compartilhar certific
 - **Organização:** categorias com cor, busca sem acentos, filtro por categoria e ordenação (os filtros ficam na URL).
 - **Painel:** totais, horas certificadas, links ativos, certificados vencidos ou a vencer em 60 dias, distribuição por categoria.
 - **Visualização:** PDF e imagem dentro do app, abertura em tela cheia e download.
-- **Compartilhamento:** link de um certificado ou de uma coleção, com mensagem, data de expiração e opção de permitir ou não o download. Os links podem ser desativados, reativados, editados ou excluídos.
-- **Página pública** (`/s/:id`): não exige login, mostra os metadados e o documento, tem o botão de download quando permitido e não é indexada (`noindex`).
-- **Layout responsivo:** menu lateral no desktop e menu recolhível no celular. Tema claro e escuro conforme o sistema.
+- **Compartilhamento:** link de um certificado ou de uma coleção, com mensagem, data de expiração e opção de mostrar ou não o botão de download. Os links podem ser desativados, reativados, editados ou excluídos.
+- **Página pública** (`/s/:id`): não exige login e não é indexada (`noindex`).
+- **Layout responsivo**, com tema claro e escuro conforme o sistema.
 
-## Como a segurança funciona
+## Como os arquivos são guardados
+
+Para caber no plano gratuito, cada arquivo é dividido em pedaços de 768 KiB e salvo no Firestore:
+
+```
+users/{uid}/certificates/{certId}                     metadados + file { id, chunks, ... } + publicUntil
+users/{uid}/certificates/{certId}/chunks/{fileId}-000  pedaços do arquivo (tipo bytes)
+shares/{shareId}                                       link público (cópia dos metadados exibidos)
+```
+
+## Segurança
 
 | Recurso | Quem acessa |
 |---|---|
-| `users/{uid}` e as subcoleções `categories` e `certificates` (Firestore) | Somente o dono. Os dados são validados: tipos, tamanhos, campos permitidos e um caminho do arquivo que precisa ficar dentro da pasta do próprio usuário. |
-| `shares/{id}` (Firestore) | Qualquer pessoa **lê pelo ID** se o link estiver ativo e não expirado. A **listagem** é permitida só ao dono. Criar, alterar e excluir também é só do dono. |
-| `users/{uid}/certificates/{certId}/*` (Storage) | Somente o dono, e apenas PDF, PNG ou JPEG de até 10 MB. **Nenhum arquivo é público.** |
-| Arquivo em um link público | Entregue pela Cloud Function `sharedFile`, que a cada requisição confere se o link está ativo, se não expirou, se contém o certificado e se o download é permitido. |
+| Perfil, categorias e certificados | Somente o dono. Os dados são validados: tipos, tamanhos, campos permitidos e a quantidade de pedaços, que precisa ser coerente com o tamanho do arquivo. |
+| Pedaços do arquivo | O dono. Um visitante só lê **por ID** (sem listar) enquanto `publicUntil` do certificado estiver no futuro. |
+| `shares/{id}` | Qualquer pessoa **lê pelo ID** se o link estiver ativo e não expirado. A listagem é permitida só ao dono. |
 
-- O app não usa `getDownloadURL` (que gera URLs permanentes que ignoram as regras). O dono baixa os arquivos com `getBlob`, que respeita as regras, e os visitantes passam pela função.
-- Quando um link é desativado, o acesso termina na hora: a página mostra "Link indisponível" e a função responde `410`.
-- O documento público guarda **uma cópia** só dos metadados exibidos. O caminho do arquivo no Storage não fica nele. Ao editar um certificado, as cópias são atualizadas. Ao excluir, o certificado sai das coleções, e os links individuais dele são removidos.
-- O cliente usa apenas a configuração pública do app Web. Nenhuma credencial administrativa fica no frontend: o Admin SDK roda somente na Cloud Function.
-- Limitação conhecida: quem pode **ver** um documento consegue, tecnicamente, salvá-lo (por exemplo, com uma captura de tela). A opção "Permitir download" controla o botão e o endpoint de download, mas não impede isso.
+- `publicUntil` é recalculado **no mesmo lote** em que um link é criado, editado, ativado, desativado ou excluído. Ele recebe o maior prazo entre os links ativos que contêm o certificado, ou fica nulo quando não há nenhum. Assim, desativar ou deixar expirar o último link do certificado bloqueia a leitura do arquivo nas regras do Firestore, e não apenas na tela.
+- Nenhuma credencial administrativa é usada. O cliente tem apenas a configuração pública do app Web.
+
+**Limitações aceitas para o plano gratuito:**
+- "Permitir download" só controla a exibição do botão. Quem pode ver o documento consegue salvá-lo, já que sem servidor não há como separar "ver" de "baixar".
+- O acesso é por certificado, não por link. Se um certificado está em dois links ativos e um deles é desativado, quem tinha o link desativado e guardou os IDs internos ainda conseguiria ler o arquivo enquanto o outro link estiver ativo.
+- Cotas do Spark: 1 GiB no Firestore (centenas de certificados), 20 mil gravações e 50 mil leituras por dia. Enviar um arquivo de 10 MB usa 14 gravações, e abrir um usa 14 leituras.
 
 ## Estrutura
 
 ```
-├── firestore.rules / storage.rules     Regras de segurança
-├── firestore.indexes.json              Índices
-├── firebase.json                       Hosting (rewrite /api/shared-file → função), emuladores
-├── cors.json                           CORS do bucket (necessário para getBlob)
-├── functions/
-│   ├── index.js                        Cloud Function sharedFile
-│   └── src/shareAccess.js(+ .test.js)  Regras de acesso (puras e testadas)
+├── firestore.rules / firestore.indexes.json   Regras de segurança e índices
+├── firebase.json                              Hosting e emuladores
+├── .env.example / .env.emulators              Variáveis de ambiente
 ├── src/
-│   ├── firebase/config.js              Inicialização e emuladores
-│   ├── contexts/                       Auth, Data (tempo real) e Toast
-│   ├── services/                       auth, certificates, categories, shares, storage, publicFiles
-│   ├── hooks/                          useBlobUrl, useCertificateActions, ...
-│   ├── components/
-│   │   ├── ui/                         Button, Modal, Field, ConfirmDialog, ...
-│   │   ├── layout/                     AppLayout, AuthLayout, rotas protegidas
-│   │   ├── certificates/               Formulário, upload, cartão, visualizador, filtros
-│   │   ├── shares/                     Diálogo de compartilhamento, seletor, item
-│   │   └── categories/
-│   ├── pages/                          Uma página por rota
-│   ├── utils/                          Validação, formatação, arquivos, erros
-│   └── styles/                         base, layout, components, pages
+│   ├── firebase/config.js                     Inicialização e emuladores
+│   ├── contexts/                              Auth, Data (tempo real) e Toast
+│   ├── services/                              auth, certificates, categories, shares, fileStore
+│   ├── hooks/                                 useBlobUrl, useCertificateActions, ...
+│   ├── components/{ui,layout,certificates,shares,categories}/
+│   ├── pages/                                 Uma página por rota
+│   ├── utils/                                 Validação, formatação, arquivos, regras de acesso
+│   └── styles/
 └── tests/
-    ├── rules/                          Testes das regras (emuladores)
-    └── e2e/smoke.cjs                   Fluxo completo com Playwright
+    ├── rules/                                 Testes das regras (emulador)
+    └── e2e/smoke.cjs                          Fluxo completo com Playwright
 ```
 
 ## Rodar localmente (sem conta no Firebase)
 
-Requisitos: Node 22 e Java 11 ou superior (para os emuladores).
+Requisitos: Node 22 ou superior e Java 11 ou superior (para os emuladores). Os comandos funcionam no CMD, no PowerShell e no terminal do Mac e do Linux.
 
 ```bash
 npm install
 ```
 
-```bash
-npm --prefix functions install
-```
+Terminal 1, os emuladores (deixe aberto):
 
 ```bash
 npm run emulators
 ```
 
-Em outro terminal:
+Terminal 2, o app:
 
 ```bash
 npm run dev:emulators
@@ -86,32 +87,32 @@ Acesse http://localhost:5173. A interface dos emuladores fica em http://localhos
 ## Testes
 
 ```bash
-npm test             # testes unitários e de componentes (Vitest), incluindo a lógica da função
+npm test             # testes unitários e de componentes (Vitest)
 ```
 
 ```bash
-npm run test:rules   # regras do Firestore e do Storage nos emuladores
+npm run test:rules   # regras do Firestore no emulador
 ```
 
 ```bash
-npm run test:e2e     # fluxo completo; exige `npm run emulators` e `npm run dev:emulators` rodando
+npm run test:e2e     # fluxo completo; exige os dois terminais acima rodando
 ```
 
 ```bash
 npm run lint
 ```
 
-## Configurar um projeto Firebase real
+## Publicar no Firebase (plano gratuito)
 
-1. Crie um projeto no [Console do Firebase](https://console.firebase.google.com/) e ative o plano **Blaze**. Ele é exigido pelo Cloud Storage em projetos novos e pelas Cloud Functions, e o uso pessoal costuma ficar dentro da cota gratuita.
-2. **Authentication** → Sign-in method: ative **E-mail/senha** e **Google**. Em *Settings → Authorized domains*, inclua o domínio de produção.
-3. **Firestore Database:** crie o banco em modo de produção.
-4. **Storage:** crie o bucket padrão.
-5. Em **Configurações do projeto → Seus apps**, registre um app **Web** e copie a configuração:
+1. Em https://console.firebase.google.com, crie o projeto. **Não** precisa fazer upgrade para o Blaze.
+2. **Authentication** → Método de login: ative **E-mail/senha** e **Google**.
+3. **Firestore Database** → Criar banco de dados → local `southamerica-east1` → modo de produção.
+4. **Configurações do projeto → Seus apps → `</>` (Web)**: registre o app e copie a configuração.
+5. No terminal, dentro da pasta do projeto, crie o arquivo de configuração:
    ```bash
-   cp .env.example .env.local
+   copy .env.example .env.local
    ```
-   Depois, preencha o `.env.local` com os valores `VITE_FIREBASE_*`.
+   (No Mac ou Linux, use `cp` no lugar de `copy`.) Depois, preencha o `.env.local` com os valores `VITE_FIREBASE_*`.
 6. Associe o projeto à CLI:
    ```bash
    npx firebase login
@@ -119,29 +120,11 @@ npm run lint
    ```bash
    npx firebase use --add
    ```
-7. Configure o CORS do bucket para que o dono consiga visualizar e baixar os próprios arquivos. Edite `cors.json` com seus domínios e rode:
+7. Publique:
    ```bash
-   gcloud storage buckets update gs://SEU-BUCKET --cors-file=cors.json
+   npm run deploy
    ```
 
-## Publicar
+O deploy envia o site (Hosting), as regras e os índices do Firestore. O endereço fica em `https://SEU-PROJETO.web.app`.
 
-```bash
-npm run test && npm run test:rules && npm run build
-```
-
-```bash
-npx firebase deploy
-```
-
-O deploy publica o Hosting, as regras e índices do Firestore, as regras do Storage e a função `sharedFile` (região `us-central1`). O Hosting redireciona `/api/shared-file` para a função, então tudo roda na mesma origem.
-
-## Variáveis de ambiente
-
-| Variável | Descrição |
-|---|---|
-| `VITE_FIREBASE_*` | Configuração pública do app Web |
-| `VITE_SHARED_FILE_ENDPOINT` | Endpoint da função (padrão: `/api/shared-file`) |
-| `VITE_USE_EMULATORS` | `true` para conectar nos emuladores locais |
-
-Se as variáveis obrigatórias estiverem ausentes, o app mostra uma tela explicando o que configurar, em vez de quebrar.
+**Para publicar uma alteração depois**, edite os arquivos e rode `npm run deploy` de novo.

@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 
-vi.mock('../firebase/config', () => ({ db: {}, auth: {}, storage: {}, sharedFileEndpoint: '/api/shared-file' }));
+vi.mock('../firebase/config', () => ({ db: {}, auth: {} }));
 const { computeStats } = await import('./DashboardPage');
 
 const ts = (ms) => ({ toMillis: () => ms });

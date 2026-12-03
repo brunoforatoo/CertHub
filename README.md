@@ -8,7 +8,7 @@ Plataforma pessoal para armazenar, organizar, visualizar e compartilhar certific
 ## Funcionalidades
 
 - **Contas:** cadastro com e-mail e senha, login com Google, recuperação de senha, logout e edição do nome.
-- **Certificados:** upload de PDF, PNG ou JPG (até 10 MB) com barra de progresso e cancelamento; título (obrigatório), categoria, carga horária, tags e descrição; edição com troca de arquivo; exclusão.
+- **Certificados:** upload de PDF, PNG ou JPG (até 10 MB) com barra de progresso e cancelamento; título (obrigatório), categoria, carga horária, início e término do curso, tags e descrição; edição com troca de arquivo; exclusão.
 - **Organização:** categorias com cor, busca sem acentos, filtro por categoria e ordenação (os filtros ficam na URL).
 - **Painel:** totais, horas certificadas, links ativos, adicionados recentemente e distribuição por categoria.
 - **Visualização:** PDF e imagem dentro do app, abertura em tela cheia e download.

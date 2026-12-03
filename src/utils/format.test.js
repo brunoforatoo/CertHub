@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseISODate, formatFileSize, isExpired, todayISO, normalizeText, formatHours } from './format';
+import { parseISODate, formatFileSize, isExpired, todayISO, normalizeText, formatHours, formatPeriod, formatDate } from './format';
 
 describe('format', () => {
   it('interpreta datas ISO sem deslocamento de fuso', () => {
@@ -31,5 +31,15 @@ describe('format', () => {
     expect(formatHours(null)).toBeNull();
     expect(formatHours(40)).toBe('40 h');
     expect(formatHours(2.5)).toBe('2,5 h');
+  });
+
+  it('formata o período do curso', () => {
+    const a = formatDate('2024-03-10');
+    const b = formatDate('2024-06-20');
+    expect(formatPeriod('2024-03-10', '2024-06-20')).toBe(`${a} – ${b}`);
+    expect(formatPeriod('2024-03-10', null)).toBe(`Desde ${a}`);
+    expect(formatPeriod(null, '2024-06-20')).toBe(`Concluído em ${b}`);
+    expect(formatPeriod(null, null)).toBeNull();
+    expect(formatPeriod('2024-03-10', '2024-06-20', { short: true })).toBe('10/03/2024 – 20/06/2024');
   });
 });

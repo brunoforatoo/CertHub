@@ -71,10 +71,16 @@ service cloud.firestore {
           return data.keys().hasOnly([
               'title', 'issuer', 'issueDate', 'expirationDate', 'hours', 'credentialId',
               'credentialUrl', 'description', 'categoryId', 'tags', 'file', 'publicUntil',
+              'startDate', 'endDate',
               'createdAt', 'updatedAt'
             ])
             && data.keys().hasAll(['title', 'file', 'tags', 'createdAt', 'updatedAt'])
             && data.title is string && data.title.size() > 0 && data.title.size() <= 150
+            // Período do curso (opcional); o término não pode ser anterior ao início.
+            && (data.get('startDate', null) == null || isDate(data.startDate))
+            && (data.get('endDate', null) == null || isDate(data.endDate))
+            && (data.get('startDate', null) == null || data.get('endDate', null) == null
+                  || data.endDate >= data.startDate)
             // Campos de versões anteriores: opcionais.
             && optionalString(data.get('issuer', null), 150)
             && (data.get('issueDate', null) == null || isDate(data.issueDate))

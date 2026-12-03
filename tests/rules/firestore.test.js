@@ -75,16 +75,49 @@ describe('certificados', () => {
   });
 
   it('rejeita tipo de arquivo, campos extras e dados inválidos', async () => {
-    const ref = doc(db(ALICE), 'users/alice/certificates/c1');
-    const base = certificate(ALICE, 'c1');
-    await assertFails(setDoc(ref, { ...base, file: { ...base.file, contentType: 'text/html' } }));
-    await assertFails(setDoc(ref, { ...base, admin: true }));
-    await assertFails(setDoc(ref, { ...base, title: '' }));
-    await assertFails(setDoc(ref, { ...base, hours: 'muitas' }));
-    // Campos de versões anteriores continuam aceitos, mas validados.
-    await assertSucceeds(setDoc(ref, { ...base, issuer: 'Escola', issueDate: '2024-01-10' }));
-    await assertFails(setDoc(ref, { ...base, issueDate: '10/01/2024' }));
-    await assertFails(setDoc(ref, { ...base, createdAt: Timestamp.fromDate(new Date(2000, 0, 1)) }));
+    // Cada caso usa um documento novo, para testar sempre a criação.
+    let n = 0;
+    const create = (data) => {
+      n += 1;
+      const id = `v${n}`;
+      return setDoc(doc(db(ALICE), `users/alice/certificates/${id}`), { ...certificate(ALICE, id), ...data });
+    };
+    const base = certificate(ALICE, 'v0');
+    await assertFails(create({ file: { ...base.file, contentType: 'text/html' } }));
+    await assertFails(create({ admin: true }));
+    await assertFails(create({ title: '' }));
+    await assertFails(create({ hours: 'muitas' }));
+    await assertFails(create({ createdAt: Timestamp.fromDate(new Date(2000, 0, 1)) }));
+  });
+
+  it('valida o período do curso', async () => {
+    let n = 0;
+    const create = (data) => {
+      n += 1;
+      const id = `p${n}`;
+      return setDoc(doc(db(ALICE), `users/alice/certificates/${id}`), { ...certificate(ALICE, id), ...data });
+    };
+    await assertSucceeds(create({ startDate: '2024-03-10', endDate: '2024-06-20' }));
+    await assertSucceeds(create({ startDate: '2024-03-10', endDate: '2024-03-10' }));
+    await assertSucceeds(create({ startDate: '2024-03-10', endDate: null }));
+    await assertSucceeds(create({ startDate: null, endDate: '2024-06-20' }));
+    await assertFails(create({ startDate: '2024-06-20', endDate: '2024-03-10' }));
+    await assertFails(create({ startDate: '10/03/2024' }));
+    await assertFails(create({ endDate: 20240620 }));
+  });
+
+  it('aceita, validados, os campos de versões anteriores', async () => {
+    const ref = (id) => doc(db(ALICE), `users/alice/certificates/${id}`);
+    await assertSucceeds(setDoc(ref('a1'), { ...certificate(ALICE, 'a1'), issuer: 'Escola', issueDate: '2024-01-10' }));
+    await assertFails(setDoc(ref('a2'), { ...certificate(ALICE, 'a2'), issueDate: '10/01/2024' }));
+  });
+
+  it('dono edita o período mantendo a data de criação', async () => {
+    const now = Timestamp.now();
+    await seed('users/alice/certificates/e1', certificate(ALICE, 'e1', { createdAt: now, updatedAt: now }));
+    const ref = doc(db(ALICE), 'users/alice/certificates/e1');
+    await assertSucceeds(updateDoc(ref, { startDate: '2024-01-01', endDate: '2024-02-01', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(ref, { endDate: '2023-12-31', updatedAt: serverTimestamp() }));
   });
 });
 

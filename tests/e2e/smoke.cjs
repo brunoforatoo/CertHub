@@ -73,6 +73,8 @@ const errors = [];
   await page.getByLabel('Selecionar arquivo do certificado').setInputFiles(`${OUT}/certificado.pdf`);
   await page.getByLabel(/^Título/).fill('Desenvolvimento Web com React');
   await page.getByLabel('Carga horária (horas)').fill('40');
+  await page.getByLabel('Início do curso').fill('2024-03-10');
+  await page.getByLabel('Término do curso').fill('2024-06-20');
   await page.getByLabel('Categoria').selectOption({ label: 'Tecnologia' });
   await page.getByLabel('Tags').fill('react, frontend');
   await page.getByRole('button', { name: 'Salvar certificado' }).click();
@@ -147,7 +149,8 @@ const errors = [];
   await vpage.getByRole('heading', { name: 'Desenvolvimento Web com React' }).first().waitFor();
   await vpage.locator('iframe.viewer__frame').waitFor();
   await vpage.getByRole('heading', { name: 'Desenvolvimento Web com React 19' }).waitFor();
-  log('compartilhamento reflete o título editado');
+  await vpage.getByText('Período').waitFor();
+  log('compartilhamento reflete o título editado e mostra o período do curso');
   const [download] = await Promise.all([
     vpage.waitForEvent('download'),
     vpage.getByRole('button', { name: 'Baixar documento' }).click(),

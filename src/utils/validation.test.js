@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { validateCertificateForm, toCertificateData, parseTags, validatePassword, validateEmail } from './validation';
 
-const valid = { title: 'Curso de React', hours: '', description: '', categoryId: '', tags: '' };
+const valid = { title: 'Curso de React', startDate: '', endDate: '', hours: '', description: '', categoryId: '', tags: '' };
 
 describe('validateCertificateForm', () => {
   it('aceita só o título preenchido', () => {
@@ -12,6 +12,14 @@ describe('validateCertificateForm', () => {
     expect(validateCertificateForm({ ...valid, title: ' ' }).title).toBeDefined();
   });
 
+  it('valida o período do curso', () => {
+    expect(validateCertificateForm({ ...valid, startDate: '2024-03-10', endDate: '2024-06-20' })).toEqual({});
+    expect(validateCertificateForm({ ...valid, startDate: '2024-03-10', endDate: '2024-03-10' })).toEqual({});
+    expect(validateCertificateForm({ ...valid, startDate: '2024-06-20', endDate: '2024-03-10' }).endDate).toMatch(/posterior/);
+    expect(validateCertificateForm({ ...valid, startDate: '2024-02-30' }).startDate).toBeDefined();
+    expect(validateCertificateForm({ ...valid, endDate: '2024-06-20' })).toEqual({});
+  });
+
   it('valida carga horária', () => {
     expect(validateCertificateForm({ ...valid, hours: '-1' }).hours).toBeDefined();
     expect(validateCertificateForm({ ...valid, hours: '40' }).hours).toBeUndefined();
@@ -20,9 +28,11 @@ describe('validateCertificateForm', () => {
 
 describe('toCertificateData', () => {
   it('salva somente os campos do formulário', () => {
-    const data = toCertificateData({ ...valid, hours: '20', categoryId: 'c1', tags: 'react, React, frontend,, ' });
+    const data = toCertificateData({ ...valid, startDate: '2024-03-10', hours: '20', categoryId: 'c1', tags: 'react, React, frontend,, ' });
     expect(data).toEqual({
       title: 'Curso de React',
+      startDate: '2024-03-10',
+      endDate: null,
       hours: 20,
       description: null,
       categoryId: 'c1',

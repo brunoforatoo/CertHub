@@ -1,4 +1,5 @@
 import { LIMITS } from './constants';
+import { parseISODate } from './format';
 
 export function parseTags(input = '') {
   const seen = new Set();
@@ -25,6 +26,12 @@ export function validateCertificateForm(values) {
   if (!title) errors.title = 'Informe o título.';
   else if (title.length > LIMITS.title) errors.title = `Máximo de ${LIMITS.title} caracteres.`;
 
+  if (values.startDate && !parseISODate(values.startDate)) errors.startDate = 'Data inválida.';
+  if (values.endDate && !parseISODate(values.endDate)) errors.endDate = 'Data inválida.';
+  if (!errors.startDate && !errors.endDate && values.startDate && values.endDate && values.endDate < values.startDate) {
+    errors.endDate = 'O término deve ser igual ou posterior ao início.';
+  }
+
   if (values.hours !== '' && values.hours != null) {
     const hours = Number(values.hours);
     if (!Number.isFinite(hours) || hours < 0 || hours > 100000) errors.hours = 'Carga horária inválida.';
@@ -41,6 +48,8 @@ export function toCertificateData(values) {
   const description = values.description?.trim();
   return {
     title: values.title.trim(),
+    startDate: values.startDate || null,
+    endDate: values.endDate || null,
     hours: values.hours === '' || values.hours == null ? null : Number(values.hours),
     description: description || null,
     categoryId: values.categoryId || null,

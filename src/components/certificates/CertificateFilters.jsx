@@ -4,6 +4,7 @@ export const SORT_OPTIONS = {
   recent: 'Mais recentes',
   oldest: 'Mais antigos',
   title: 'Título (A–Z)',
+  completed: 'Término mais recente',
 };
 
 export default function CertificateFilters({ filters, onChange, categories }) {

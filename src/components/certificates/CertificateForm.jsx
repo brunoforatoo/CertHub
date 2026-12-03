@@ -9,6 +9,8 @@ import { validateCertificateForm } from '../../utils/validation';
 export function certificateToFormValues(cert) {
   return {
     title: cert?.title ?? '',
+    startDate: cert?.startDate ?? '',
+    endDate: cert?.endDate ?? '',
     hours: cert?.hours ?? '',
     description: cert?.description ?? '',
     categoryId: cert?.categoryId ?? '',
@@ -72,6 +74,12 @@ export default function CertificateForm({
           </Field>
           <Field label="Carga horária (horas)" error={errors.hours}>
             {(p) => <input {...p} type="number" min="0" step="0.5" inputMode="decimal" value={values.hours} onChange={update('hours')} />}
+          </Field>
+          <Field label="Início do curso" error={errors.startDate}>
+            {(p) => <input {...p} type="date" value={values.startDate} onChange={update('startDate')} />}
+          </Field>
+          <Field label="Término do curso" error={errors.endDate}>
+            {(p) => <input {...p} type="date" min={values.startDate || undefined} value={values.endDate} onChange={update('endDate')} />}
           </Field>
           <Field label="Tags" hint="Separe por vírgulas (máx. 20)." className="span-2">
             {(p) => <input {...p} value={values.tags} onChange={update('tags')} placeholder="Ex.: react, frontend" />}

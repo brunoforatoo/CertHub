@@ -15,6 +15,8 @@ export function buildShareItem(cert) {
   return {
     id: cert.id,
     title: cert.title,
+    startDate: cert.startDate ?? null,
+    endDate: cert.endDate ?? null,
     hours: cert.hours ?? null,
     description: cert.description ?? null,
     tags: cert.tags ?? [],

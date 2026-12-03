@@ -1,4 +1,4 @@
-import { formatDate, formatHours } from '../../utils/format';
+import { formatDate, formatHours, formatPeriod } from '../../utils/format';
 import Badge from '../ui/Badge';
 
 /**
@@ -6,7 +6,9 @@ import Badge from '../ui/Badge';
  * `showAddedAt` exibe a data de cadastro (só faz sentido para o dono).
  */
 export default function CertificateDetails({ cert, category, showAddedAt = false }) {
+  const period = formatPeriod(cert.startDate, cert.endDate);
   const rows = [
+    period && ['Período', period],
     cert.hours != null && ['Carga horária', formatHours(cert.hours)],
     category && ['Categoria', <Badge color={category.color}>{category.name}</Badge>],
     showAddedAt && cert.createdAt && ['Adicionado em', formatDate(cert.createdAt)],

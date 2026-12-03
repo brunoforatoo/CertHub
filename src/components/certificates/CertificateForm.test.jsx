@@ -29,20 +29,22 @@ describe('CertificateForm', () => {
     await userEvent.upload(screen.getByLabelText('Selecionar arquivo do certificado'), file);
     await userEvent.type(screen.getByLabelText(/Título/), 'Curso X');
     await userEvent.type(screen.getByLabelText(/Carga horária/), '12');
+    await userEvent.type(screen.getByLabelText('Início do curso'), '2024-03-10');
+    await userEvent.type(screen.getByLabelText('Término do curso'), '2024-06-20');
     await userEvent.selectOptions(screen.getByLabelText('Categoria'), 'c1');
     await userEvent.click(screen.getByRole('button', { name: /salvar/i }));
     expect(onSubmit).toHaveBeenCalledTimes(1);
     const [values, sentFile] = onSubmit.mock.calls[0];
-    expect(values).toMatchObject({ title: 'Curso X', hours: '12', categoryId: 'c1' });
+    expect(values).toMatchObject({ title: 'Curso X', hours: '12', startDate: '2024-03-10', endDate: '2024-06-20', categoryId: 'c1' });
     expect(sentFile.name).toBe('cert.pdf');
   });
 });
 
 describe('CertificateForm (campos)', () => {
-  it('mostra apenas arquivo, título, categoria, carga horária, tags e descrição', () => {
+  it('mostra apenas os campos definidos', () => {
     render(<CertificateForm categories={categories} onSubmit={vi.fn()} onCancel={() => {}} />);
     const labels = [...document.querySelectorAll('.field__label')].map((l) => l.textContent.replace('*', '').trim());
-    expect(labels).toEqual(['Título', 'Categoria', 'Carga horária (horas)', 'Tags', 'Descrição']);
+    expect(labels).toEqual(['Título', 'Categoria', 'Carga horária (horas)', 'Início do curso', 'Término do curso', 'Tags', 'Descrição']);
     expect(screen.getByLabelText('Selecionar arquivo do certificado')).toBeInTheDocument();
   });
 });

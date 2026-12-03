@@ -22,6 +22,15 @@ describe('filterCertificates', () => {
     expect(filterCertificates(certs, { category: 'tech' }).map((c) => c.id)).toEqual(['2']);
     expect(filterCertificates(certs, { category: 'none' }).map((c) => c.id)).toEqual(['3']);
   });
+  it('ordena por término mais recente, sem término no fim', () => {
+    const withEnd = [
+      { ...certs[0], endDate: '2023-01-10' },
+      { ...certs[1] },
+      { ...certs[2], endDate: '2024-05-01' },
+    ];
+    expect(filterCertificates(withEnd, { sort: 'completed' }).map((c) => c.id)).toEqual(['3', '1', '2']);
+  });
+
   it('ordena por título', () => {
     expect(filterCertificates(certs, { sort: 'title' }).map((c) => c.id)).toEqual(['3', '1', '2']);
   });

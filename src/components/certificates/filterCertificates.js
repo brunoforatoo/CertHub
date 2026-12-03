@@ -18,6 +18,8 @@ export function filterCertificates(certificates, { search = '', category = 'all'
     recent: (a, b) => createdMillis(b) - createdMillis(a),
     oldest: (a, b) => createdMillis(a) - createdMillis(b),
     title: (a, b) => a.title.localeCompare(b.title, 'pt-BR'),
+    // Sem término vão para o fim; empate desfeito pelo cadastro mais recente.
+    completed: (a, b) => (b.endDate || '').localeCompare(a.endDate || '') || createdMillis(b) - createdMillis(a),
   };
   return result.sort(sorters[sort] || sorters.recent);
 }

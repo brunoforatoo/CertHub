@@ -62,3 +62,21 @@ export function isExpired(isoDate, now = new Date()) {
 export function normalizeText(text = '') {
   return text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
+
+const shortDateFormatter = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+/**
+ * Período do curso: "10 de mar. de 2024 – 20 de jun. de 2024", "Desde ..." ou "Concluído em ...".
+ * Com `short`, usa 10/03/2024 (para cartões e listas).
+ */
+export function formatPeriod(startDate, endDate, { short = false } = {}) {
+  const fmt = (iso) => {
+    if (!short) return formatDate(iso);
+    const date = parseISODate(iso);
+    return date ? shortDateFormatter.format(date) : '—';
+  };
+  if (startDate && endDate) return `${fmt(startDate)} – ${fmt(endDate)}`;
+  if (startDate) return `Desde ${fmt(startDate)}`;
+  if (endDate) return `Concluído em ${fmt(endDate)}`;
+  return null;
+}

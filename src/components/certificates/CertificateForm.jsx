@@ -9,12 +9,7 @@ import { validateCertificateForm } from '../../utils/validation';
 export function certificateToFormValues(cert) {
   return {
     title: cert?.title ?? '',
-    issuer: cert?.issuer ?? '',
-    issueDate: cert?.issueDate ?? '',
-    expirationDate: cert?.expirationDate ?? '',
     hours: cert?.hours ?? '',
-    credentialId: cert?.credentialId ?? '',
-    credentialUrl: cert?.credentialUrl ?? '',
     description: cert?.description ?? '',
     categoryId: cert?.categoryId ?? '',
     tags: (cert?.tags ?? []).join(', '),
@@ -67,9 +62,6 @@ export default function CertificateForm({
           <Field label="Título" error={errors.title} required className="span-2">
             {(p) => <input {...p} maxLength={LIMITS.title} value={values.title} onChange={update('title')} placeholder="Ex.: Certificado de conclusão" />}
           </Field>
-          <Field label="Instituição emissora" error={errors.issuer} required>
-            {(p) => <input {...p} maxLength={LIMITS.issuer} value={values.issuer} onChange={update('issuer')} />}
-          </Field>
           <Field label="Categoria">
             {(p) => (
               <select {...p} value={values.categoryId} onChange={update('categoryId')}>
@@ -78,20 +70,8 @@ export default function CertificateForm({
               </select>
             )}
           </Field>
-          <Field label="Data de emissão" error={errors.issueDate} required>
-            {(p) => <input {...p} type="date" value={values.issueDate} onChange={update('issueDate')} />}
-          </Field>
-          <Field label="Validade" error={errors.expirationDate} hint="Opcional">
-            {(p) => <input {...p} type="date" value={values.expirationDate} onChange={update('expirationDate')} />}
-          </Field>
           <Field label="Carga horária (horas)" error={errors.hours}>
             {(p) => <input {...p} type="number" min="0" step="0.5" inputMode="decimal" value={values.hours} onChange={update('hours')} />}
-          </Field>
-          <Field label="Código da credencial" error={errors.credentialId}>
-            {(p) => <input {...p} maxLength={LIMITS.credentialId} value={values.credentialId} onChange={update('credentialId')} />}
-          </Field>
-          <Field label="URL de verificação" error={errors.credentialUrl} className="span-2">
-            {(p) => <input {...p} type="url" inputMode="url" maxLength={LIMITS.credentialUrl} value={values.credentialUrl} onChange={update('credentialUrl')} placeholder="https://" />}
           </Field>
           <Field label="Tags" hint="Separe por vírgulas (máx. 20)." className="span-2">
             {(p) => <input {...p} value={values.tags} onChange={update('tags')} placeholder="Ex.: react, frontend" />}

@@ -73,10 +73,11 @@ service cloud.firestore {
               'credentialUrl', 'description', 'categoryId', 'tags', 'file', 'publicUntil',
               'createdAt', 'updatedAt'
             ])
-            && data.keys().hasAll(['title', 'issuer', 'issueDate', 'file', 'tags', 'createdAt', 'updatedAt'])
+            && data.keys().hasAll(['title', 'file', 'tags', 'createdAt', 'updatedAt'])
             && data.title is string && data.title.size() > 0 && data.title.size() <= 150
-            && data.issuer is string && data.issuer.size() > 0 && data.issuer.size() <= 150
-            && isDate(data.issueDate)
+            // Campos de versões anteriores: opcionais.
+            && optionalString(data.get('issuer', null), 150)
+            && (data.get('issueDate', null) == null || isDate(data.issueDate))
             && (data.get('expirationDate', null) == null || isDate(data.expirationDate))
             && (data.get('hours', null) == null || (data.hours is number && data.hours >= 0 && data.hours <= 100000))
             && optionalString(data.get('credentialId', null), 150)

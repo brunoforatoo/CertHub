@@ -10,12 +10,7 @@ const BOB = 'bob';
 
 const certificate = (uid, certId, overrides = {}) => ({
   title: 'Curso',
-  issuer: 'Escola',
-  issueDate: '2024-01-10',
-  expirationDate: null,
   hours: 20,
-  credentialId: null,
-  credentialUrl: null,
   description: null,
   categoryId: null,
   tags: [],
@@ -85,6 +80,9 @@ describe('certificados', () => {
     await assertFails(setDoc(ref, { ...base, file: { ...base.file, contentType: 'text/html' } }));
     await assertFails(setDoc(ref, { ...base, admin: true }));
     await assertFails(setDoc(ref, { ...base, title: '' }));
+    await assertFails(setDoc(ref, { ...base, hours: 'muitas' }));
+    // Campos de versões anteriores continuam aceitos, mas validados.
+    await assertSucceeds(setDoc(ref, { ...base, issuer: 'Escola', issueDate: '2024-01-10' }));
     await assertFails(setDoc(ref, { ...base, issueDate: '10/01/2024' }));
     await assertFails(setDoc(ref, { ...base, createdAt: Timestamp.fromDate(new Date(2000, 0, 1)) }));
   });

@@ -1,19 +1,22 @@
 import { describe, it, expect } from 'vitest';
 import { filterCertificates } from './filterCertificates';
 
+const ts = (ms) => ({ toMillis: () => ms });
 const certs = [
-  { id: '1', title: 'Inglês Avançado', issuer: 'Escola A', issueDate: '2022-05-01', categoryId: 'idiomas', tags: [] },
-  { id: '2', title: 'React', issuer: 'Plataforma B', issueDate: '2024-02-01', categoryId: 'tech', tags: ['frontend'] },
-  { id: '3', title: 'Bacharelado', issuer: 'Universidade C', issueDate: '2020-12-15', categoryId: null, tags: [] },
+  { id: '1', title: 'Inglês Avançado', categoryId: 'idiomas', tags: [], createdAt: ts(200) },
+  { id: '2', title: 'React', categoryId: 'tech', tags: ['frontend'], description: 'Hooks e rotas', createdAt: ts(300) },
+  { id: '3', title: 'Bacharelado', categoryId: null, tags: [], createdAt: ts(100) },
 ];
 
 describe('filterCertificates', () => {
-  it('ordena por emissão mais recente por padrão', () => {
+  it('ordena pelos cadastrados mais recentemente por padrão', () => {
     expect(filterCertificates(certs).map((c) => c.id)).toEqual(['2', '1', '3']);
+    expect(filterCertificates(certs, { sort: 'oldest' }).map((c) => c.id)).toEqual(['3', '1', '2']);
   });
-  it('busca sem acentos e por tag', () => {
+  it('busca sem acentos, por tag e por descrição', () => {
     expect(filterCertificates(certs, { search: 'ingles' }).map((c) => c.id)).toEqual(['1']);
     expect(filterCertificates(certs, { search: 'FRONT' }).map((c) => c.id)).toEqual(['2']);
+    expect(filterCertificates(certs, { search: 'hooks' }).map((c) => c.id)).toEqual(['2']);
   });
   it('filtra por categoria e sem categoria', () => {
     expect(filterCertificates(certs, { category: 'tech' }).map((c) => c.id)).toEqual(['2']);

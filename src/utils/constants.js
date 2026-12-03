@@ -21,9 +21,6 @@ export const CATEGORY_COLORS = [
 
 export const LIMITS = {
   title: 150,
-  issuer: 150,
-  credentialId: 150,
-  credentialUrl: 500,
   description: 2000,
   tags: 20,
   tagLength: 40,

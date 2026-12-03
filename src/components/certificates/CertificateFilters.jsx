@@ -1,10 +1,9 @@
 import { Search } from 'lucide-react';
 
 export const SORT_OPTIONS = {
-  recent: 'Emissão mais recente',
-  oldest: 'Emissão mais antiga',
+  recent: 'Mais recentes',
+  oldest: 'Mais antigos',
   title: 'Título (A–Z)',
-  added: 'Adicionados recentemente',
 };
 
 export default function CertificateFilters({ filters, onChange, categories }) {
@@ -15,7 +14,7 @@ export default function CertificateFilters({ filters, onChange, categories }) {
       <label className="search-input">
         <Search size={16} aria-hidden="true" />
         <span className="sr-only">Buscar certificados</span>
-        <input type="search" placeholder="Buscar por título, instituição ou tag" value={filters.search} onChange={update('search')} />
+        <input type="search" placeholder="Buscar por título, descrição ou tag" value={filters.search} onChange={update('search')} />
       </label>
       <label>
         <span className="sr-only">Filtrar por categoria</span>

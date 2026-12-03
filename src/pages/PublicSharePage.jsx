@@ -5,7 +5,7 @@ import { getPublicShare, isShareExpired } from '../services/shares';
 import { readFile } from '../services/fileStore';
 import { getErrorMessage } from '../utils/errors';
 import { isPdf, saveBlob } from '../utils/files';
-import { formatDate, fileTypeLabel } from '../utils/format';
+import { formatDate, formatHours, fileTypeLabel } from '../utils/format';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import Logo from '../components/layout/Logo';
 import Spinner from '../components/ui/Spinner';
@@ -140,7 +140,7 @@ export default function PublicSharePage() {
                   <span className="cert-card__icon"><Icon size={20} aria-hidden="true" /></span>
                   <span className="public-collection__text">
                     <strong>{item.title}</strong>
-                    <span className="muted small">{item.issuer} · {formatDate(item.issueDate)}</span>
+                    {item.hours != null && <span className="muted small">{formatHours(item.hours)}</span>}
                   </span>
                 </button>
               </li>

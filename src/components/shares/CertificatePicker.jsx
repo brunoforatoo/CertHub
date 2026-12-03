@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Search } from 'lucide-react';
 import { useData } from '../../contexts/DataContext';
 import { filterCertificates } from '../certificates/filterCertificates';
-import { formatDate } from '../../utils/format';
+import { formatDate, formatHours } from '../../utils/format';
 
 /** Seleção múltipla de certificados com busca e filtro por categoria. */
 export default function CertificatePicker({ selectedIds, onChange }) {
@@ -60,7 +60,9 @@ export default function CertificatePicker({ selectedIds, onChange }) {
               <input type="checkbox" checked={selectedIds.has(cert.id)} onChange={() => toggle(cert.id)} />
               <span>
                 <strong>{cert.title}</strong>
-                <span className="muted small">{cert.issuer} · {formatDate(cert.issueDate)}</span>
+                <span className="muted small">
+                  {[formatHours(cert.hours), `Adicionado em ${formatDate(cert.createdAt)}`].filter(Boolean).join(' · ')}
+                </span>
               </span>
             </label>
           </li>

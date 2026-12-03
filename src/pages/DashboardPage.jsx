@@ -1,12 +1,12 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { FileBadge, FolderOpen, Share2, Clock, Plus, AlertTriangle, ArrowRight } from 'lucide-react';
+import { FileBadge, FolderOpen, Share2, Clock, Plus, ArrowRight } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useData } from '../contexts/DataContext';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import { useCertificateActions } from '../hooks/useCertificateActions';
 import { shareStatus } from '../services/shares';
-import { formatHours, isExpired, todayISO } from '../utils/format';
+import { formatHours } from '../utils/format';
 import PageHeader from '../components/ui/PageHeader';
 import Button from '../components/ui/Button';
 import Spinner from '../components/ui/Spinner';
@@ -25,21 +25,12 @@ function StatCard({ icon: Icon, label, value, to }) {
   );
 }
 
-export function computeStats(certificates, categories, shares, now = new Date()) {
-  const in60Days = new Date(now);
-  in60Days.setDate(in60Days.getDate() + 60);
-  const limit = todayISO(in60Days);
-  const today = todayISO(now);
-
+export function computeStats(certificates, categories, shares) {
   return {
     totalCertificates: certificates.length,
     totalCategories: categories.length,
     activeShares: shares.filter((s) => shareStatus(s) === 'active').length,
     totalHours: certificates.reduce((sum, c) => sum + (Number(c.hours) || 0), 0),
-    expiringSoon: certificates.filter(
-      (c) => c.expirationDate && c.expirationDate >= today && c.expirationDate <= limit,
-    ),
-    expired: certificates.filter((c) => c.expirationDate && isExpired(c.expirationDate, now)),
     byCategory: [
       ...categories.map((cat) => ({ ...cat, count: certificates.filter((c) => c.categoryId === cat.id).length })),
       { id: 'none', name: 'Sem categoria', color: '#94a3b8', count: certificates.filter((c) => !c.categoryId || !categories.some((cat) => cat.id === c.categoryId)).length },
@@ -54,7 +45,7 @@ export default function DashboardPage() {
   const actions = useCertificateActions();
 
   const stats = useMemo(() => computeStats(certificates, categories, shares), [certificates, categories, shares]);
-  const recent = useMemo(() => filterCertificates(certificates, { sort: 'added' }).slice(0, 4), [certificates]);
+  const recent = useMemo(() => filterCertificates(certificates, { sort: 'recent' }).slice(0, 4), [certificates]);
 
   if (loading) return <Spinner />;
 
@@ -99,19 +90,6 @@ export default function DashboardPage() {
           </section>
 
           <div className="dashboard-side">
-            {(stats.expiringSoon.length > 0 || stats.expired.length > 0) && (
-              <section className="card">
-                <h2 className="section-title"><AlertTriangle size={18} aria-hidden="true" /> Validade</h2>
-                <ul className="simple-list">
-                  {stats.expired.map((c) => (
-                    <li key={c.id}><Link to={`/certificados/${c.id}`} className="link">{c.title}</Link> <span className="badge badge--danger">Expirado</span></li>
-                  ))}
-                  {stats.expiringSoon.map((c) => (
-                    <li key={c.id}><Link to={`/certificados/${c.id}`} className="link">{c.title}</Link> <span className="badge badge--warning">Vence em breve</span></li>
-                  ))}
-                </ul>
-              </section>
-            )}
             <section className="card">
               <h2 className="section-title">Por categoria</h2>
               <ul className="bar-list">

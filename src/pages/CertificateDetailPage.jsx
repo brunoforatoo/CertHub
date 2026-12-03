@@ -64,7 +64,7 @@ export default function CertificateDetailPage() {
         />
         <aside className="card detail-aside">
           <h1 className="detail-title">{cert.title}</h1>
-          <CertificateDetails cert={cert} category={categoriesById[cert.categoryId]} />
+          <CertificateDetails cert={cert} category={categoriesById[cert.categoryId]} showAddedAt />
           <p className="muted small">
             {fileTypeLabel(cert.file.contentType)} · {formatFileSize(cert.file.size)} · {cert.file.name}
           </p>

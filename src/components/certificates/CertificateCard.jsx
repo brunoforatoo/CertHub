@@ -1,12 +1,11 @@
 import { Link } from 'react-router-dom';
-import { FileText, Image as ImageIcon, Pencil, Share2, Trash2, Clock } from 'lucide-react';
-import { formatDate, formatHours, fileTypeLabel, isExpired } from '../../utils/format';
+import { FileText, Image as ImageIcon, Pencil, Share2, Trash2, Clock, CalendarDays } from 'lucide-react';
+import { formatDate, formatHours, fileTypeLabel } from '../../utils/format';
 import { isPdf } from '../../utils/files';
 import Badge from '../ui/Badge';
 
 export default function CertificateCard({ cert, category, onShare, onDelete }) {
   const Icon = isPdf(cert.file?.contentType) ? FileText : ImageIcon;
-  const expired = cert.expirationDate && isExpired(cert.expirationDate);
 
   return (
     <article className="cert-card">
@@ -17,16 +16,14 @@ export default function CertificateCard({ cert, category, onShare, onDelete }) {
         </div>
         <div className="cert-card__body">
           <h3 className="cert-card__title">{cert.title}</h3>
-          <p className="muted small">{cert.issuer}</p>
           <div className="cert-card__meta">
-            <span className="small muted">{formatDate(cert.issueDate)}</span>
+            <span className="small muted" title="Adicionado em"><CalendarDays size={12} aria-hidden="true" /> {formatDate(cert.createdAt)}</span>
             {cert.hours != null && (
               <span className="small muted"><Clock size={12} aria-hidden="true" /> {formatHours(cert.hours)}</span>
             )}
           </div>
           <div className="cert-card__badges">
             {category && <Badge color={category.color}>{category.name}</Badge>}
-            {expired && <Badge tone="danger">Expirado</Badge>}
           </div>
         </div>
       </Link>

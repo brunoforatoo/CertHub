@@ -10,7 +10,8 @@ export function subscribeCertificates(uid, onData, onError) {
     certificatesRef(uid),
     (snap) => {
       const items = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
-      items.sort((a, b) => (b.issueDate || '').localeCompare(a.issueDate || ''));
+      const created = (c) => c.createdAt?.toMillis?.() ?? Number.MAX_SAFE_INTEGER;
+      items.sort((a, b) => created(b) - created(a));
       onData(items);
     },
     onError,

@@ -2,8 +2,49 @@
 
 Plataforma pessoal para armazenar, organizar, visualizar e compartilhar certificados, diplomas e documentos.
 
-**Stack:** React 19 + Vite · Firebase Authentication · Cloud Firestore · Firebase Hosting.
-**Funciona no plano gratuito (Spark)**: não usa Cloud Storage nem Cloud Functions.
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black) ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB) ![React Router](https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white) ![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black) ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white) ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white) ![Lucide](https://img.shields.io/badge/Lucide-F56565?style=for-the-badge&logo=lucide&logoColor=white)
+
+**Funciona no plano gratuito (Spark) do Firebase**: não usa Cloud Storage nem Cloud Functions.
+
+## Tecnologias
+
+**Linguagens**, em que o código foi escrito:
+
+| Linguagem | Uso |
+|---|---|
+| JavaScript (JSX) | Telas, lógica, integração com o Firebase e testes |
+| HTML | Página base que carrega o app (`index.html`) |
+| CSS | Visual: tema escuro, efeitos e layout responsivo |
+| Firebase Security Rules | Regras de segurança do banco (`firestore.rules`) |
+| JSON | Configurações (`package.json`, `firebase.json`) |
+
+**Bibliotecas**, código pronto usado no app:
+
+| Biblioteca | Uso |
+|---|---|
+| [React 19](https://react.dev) | Construção da interface em componentes |
+| [React Router 7](https://reactrouter.com) | Navegação entre as páginas |
+| [Lucide](https://lucide.dev) | Ícones |
+| [Fontsource Roboto](https://fontsource.org) | Fonte Roboto hospedada no próprio site |
+
+**Serviços**, na nuvem do Google:
+
+| Serviço | Uso |
+|---|---|
+| Firebase Authentication | Login com e-mail/senha e com Google |
+| Cloud Firestore | Banco de dados e armazenamento dos arquivos |
+| Firebase Hosting | Hospedagem do site |
+
+**Ferramentas de desenvolvimento**, que não vão para o site:
+
+| Ferramenta | Uso |
+|---|---|
+| [Node.js](https://nodejs.org) e npm | Executar as ferramentas e instalar dependências |
+| [Vite](https://vite.dev) | Servidor de desenvolvimento e geração do site final |
+| [Vitest](https://vitest.dev) + Testing Library | Testes unitários, de componentes e das regras |
+| [Playwright](https://playwright.dev) | Teste do fluxo completo no navegador |
+| Firebase CLI e Emulators | Publicação e testes locais sem conta |
+| ESLint | Verificação da qualidade do código |
 
 ## Funcionalidades
 

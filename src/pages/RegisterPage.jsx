@@ -61,20 +61,19 @@ export default function RegisterPage() {
   return (
     <>
       <h1 className="auth-title">Criar conta</h1>
-      <p className="muted auth-subtitle">Comece a organizar seus certificados.</p>
       {formError && <Alert>{formError}</Alert>}
       <form onSubmit={handleSubmit} className="form" noValidate>
-        <Field label="Nome" error={errors.name} required>
-          {(props) => <input {...props} autoComplete="name" maxLength={LIMITS.displayName} value={values.name} onChange={update('name')} />}
+        <Field label="Nome" error={errors.name} required hideLabel>
+          {(props) => <input {...props} autoComplete="name" placeholder="Nome" maxLength={LIMITS.displayName} value={values.name} onChange={update('name')} />}
         </Field>
-        <Field label="E-mail" error={errors.email} required>
-          {(props) => <input {...props} type="email" autoComplete="email" value={values.email} onChange={update('email')} />}
+        <Field label="E-mail" error={errors.email} required hideLabel>
+          {(props) => <input {...props} type="email" autoComplete="email" placeholder="E-mail" value={values.email} onChange={update('email')} />}
         </Field>
-        <Field label="Senha" error={errors.password} hint="Mínimo de 8 caracteres, com letras e números." required>
-          {(props) => <input {...props} type="password" autoComplete="new-password" value={values.password} onChange={update('password')} />}
+        <Field label="Senha" error={errors.password} hint="Mínimo de 8 caracteres, com letras e números." required hideLabel>
+          {(props) => <input {...props} type="password" autoComplete="new-password" placeholder="Senha" value={values.password} onChange={update('password')} />}
         </Field>
-        <Field label="Confirmar senha" error={errors.confirm} required>
-          {(props) => <input {...props} type="password" autoComplete="new-password" value={values.confirm} onChange={update('confirm')} />}
+        <Field label="Confirmar senha" error={errors.confirm} required hideLabel>
+          {(props) => <input {...props} type="password" autoComplete="new-password" placeholder="Confirmar senha" value={values.confirm} onChange={update('confirm')} />}
         </Field>
         <Button type="submit" icon={UserPlus} loading={busy === 'email'} disabled={Boolean(busy)} className="btn--block">
           Criar conta
@@ -83,7 +82,7 @@ export default function RegisterPage() {
       <div className="divider"><span>ou</span></div>
       <GoogleButton onClick={handleGoogle} loading={busy === 'google'} disabled={Boolean(busy)} />
       <p className="auth-footer">
-        Já tem conta? <Link to="/login" className="link">Entrar</Link>
+        Já tem uma conta? <Link to="/login" className="link">Entrar</Link>
       </p>
     </>
   );

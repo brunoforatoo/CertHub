@@ -4,7 +4,7 @@ import { Download, FileText, Image as ImageIcon, LinkIcon, Clock } from 'lucide-
 import { getPublicShare, isShareExpired } from '../services/shares';
 import { readFile } from '../services/fileStore';
 import { getErrorMessage } from '../utils/errors';
-import { isPdf, saveBlob } from '../utils/files';
+import { isPdf, saveBlob, downloadName } from '../utils/files';
 import { formatDate, formatHours, formatPeriod, fileTypeLabel } from '../utils/format';
 import { useDocumentTitle } from '../hooks/useDocumentTitle';
 import Logo from '../components/layout/Logo';
@@ -47,7 +47,7 @@ function SharedDocument({ share, item }) {
     setDownloading(true);
     setDownloadError('');
     try {
-      saveBlob(await load(), item.fileName);
+      saveBlob(await load(), downloadName(item.title, item.contentType));
     } catch (error) {
       setDownloadError(getErrorMessage(error, 'Não foi possível baixar o documento.'));
     } finally {

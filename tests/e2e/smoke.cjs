@@ -50,7 +50,7 @@ const errors = [];
   log('rota protegida redireciona para /login');
 
   // 2. Cadastro
-  await page.click('text=Criar conta');
+  await page.click('text=Cadastre-se');
   await page.getByLabel(/^Nome/).fill('Maria Souza');
   await page.getByLabel(/^E-mail/).fill(EMAIL);
   await page.getByLabel(/^Senha/).fill('senhaForte123');

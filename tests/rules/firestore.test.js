@@ -41,7 +41,7 @@ beforeAll(async () => { env = await createEnv(); });
 afterAll(async () => { await env?.cleanup(); });
 beforeEach(async () => { await env.clearFirestore(); });
 
-const db = (uid) => (uid ? env.authenticatedContext(uid).firestore() : env.unauthenticatedContext().firestore());
+const db = (uid, token) => (uid ? env.authenticatedContext(uid, token).firestore() : env.unauthenticatedContext().firestore());
 
 async function seed(path, data) {
   await env.withSecurityRulesDisabled(async (ctx) => {
@@ -131,8 +131,11 @@ describe('categorias e perfil', () => {
 
   it('perfil só é acessível pelo dono', async () => {
     const data = { displayName: 'Alice', email: 'a@x.com', createdAt: serverTimestamp(), updatedAt: serverTimestamp() };
-    await assertSucceeds(setDoc(doc(db(ALICE), 'users/alice'), data));
+    await assertSucceeds(setDoc(doc(db(ALICE, { email: 'a@x.com' }), 'users/alice'), data));
     await assertFails(getDoc(doc(db(BOB), 'users/alice')));
+    // O e-mail do perfil precisa ser o da própria conta.
+    await assertFails(setDoc(doc(db('carol', { email: 'carol@x.com' }), 'users/carol'), data));
+    await assertSucceeds(setDoc(doc(db('carol', { email: 'carol@x.com' }), 'users/carol'), { ...data, email: 'carol@x.com' }));
     await assertFails(setDoc(doc(db(BOB), 'users/alice'), data));
   });
 });

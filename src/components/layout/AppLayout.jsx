@@ -82,7 +82,9 @@ export default function AppLayout() {
       </aside>
 
       <main className="main-content" id="conteudo">
-        <Outlet />
+        <div className="main-content__inner">
+          <Outlet />
+        </div>
       </main>
     </div>
   );

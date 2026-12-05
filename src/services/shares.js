@@ -9,7 +9,8 @@ const sharesRef = () => collection(db, 'shares');
 
 /**
  * Cópia dos metadados exibidos na página pública, mais o necessário para
- * ler o arquivo (ID e quantidade de pedaços).
+ * ler o arquivo (ID e quantidade de pedaços). O nome original do arquivo
+ * não é copiado, para não ficar público.
  */
 export function buildShareItem(cert) {
   return {
@@ -21,7 +22,6 @@ export function buildShareItem(cert) {
     description: cert.description ?? null,
     tags: cert.tags ?? [],
     contentType: cert.file?.contentType ?? null,
-    fileName: cert.file?.name ?? null,
     fileId: cert.file?.id ?? null,
     chunks: cert.file?.chunks ?? 0,
   };

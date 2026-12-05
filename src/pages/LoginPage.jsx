@@ -12,7 +12,7 @@ import GoogleButton from '../components/layout/GoogleButton';
 
 export default function LoginPage() {
   useDocumentTitle('Entrar');
-  const [values, setValues] = useState({ email: '', password: '' });
+  const [values, setValues] = useState({ email: '', password: '', remember: true });
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(null);
 
@@ -36,7 +36,7 @@ export default function LoginPage() {
     setError('');
     setBusy('google');
     try {
-      await loginWithGoogle();
+      await loginWithGoogle({ remember: values.remember });
     } catch (err) {
       setError(getErrorMessage(err));
       setBusy(null);
@@ -46,17 +46,24 @@ export default function LoginPage() {
   return (
     <>
       <h1 className="auth-title">Entrar</h1>
-      <p className="muted auth-subtitle">Acesse sua coleção de certificados.</p>
       {error && <Alert>{error}</Alert>}
       <form onSubmit={handleSubmit} className="form" noValidate>
-        <Field label="E-mail">
-          {(props) => <input {...props} type="email" autoComplete="email" value={values.email} onChange={update('email')} />}
+        <Field label="E-mail" hideLabel>
+          {(props) => <input {...props} type="email" autoComplete="email" placeholder="E-mail" value={values.email} onChange={update('email')} />}
         </Field>
-        <Field label="Senha">
-          {(props) => <input {...props} type="password" autoComplete="current-password" value={values.password} onChange={update('password')} />}
+        <Field label="Senha" hideLabel>
+          {(props) => <input {...props} type="password" autoComplete="current-password" placeholder="Senha" value={values.password} onChange={update('password')} />}
         </Field>
-        <div className="form__row-end">
-          <Link to="/recuperar-senha" className="link">Esqueci minha senha</Link>
+        <div className="auth-options">
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={values.remember}
+              onChange={(e) => setValues((v) => ({ ...v, remember: e.target.checked }))}
+            />
+            <span>Lembrar de mim</span>
+          </label>
+          <Link to="/recuperar-senha" className="link">Esqueceu a senha?</Link>
         </div>
         <Button type="submit" icon={LogIn} loading={busy === 'email'} disabled={Boolean(busy)} className="btn--block">
           Entrar
@@ -65,7 +72,7 @@ export default function LoginPage() {
       <div className="divider"><span>ou</span></div>
       <GoogleButton onClick={handleGoogle} loading={busy === 'google'} disabled={Boolean(busy)} />
       <p className="auth-footer">
-        Não tem conta? <Link to="/cadastro" className="link">Criar conta</Link>
+        Não tem uma conta? <Link to="/cadastro" className="link">Cadastre-se</Link>
       </p>
     </>
   );

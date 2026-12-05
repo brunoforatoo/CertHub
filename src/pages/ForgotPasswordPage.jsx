@@ -45,8 +45,8 @@ export default function ForgotPasswordPage() {
           <p className="muted auth-subtitle">Enviaremos um link de redefinição para seu e-mail.</p>
           {error && <Alert>{error}</Alert>}
           <form onSubmit={handleSubmit} className="form" noValidate>
-            <Field label="E-mail">
-              {(props) => <input {...props} type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />}
+            <Field label="E-mail" hideLabel>
+              {(props) => <input {...props} type="email" autoComplete="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />}
             </Field>
             <Button type="submit" icon={Mail} loading={busy} className="btn--block">Enviar link</Button>
           </form>

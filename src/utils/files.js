@@ -36,6 +36,22 @@ export function isImage(contentType) {
   return contentType === 'image/png' || contentType === 'image/jpeg';
 }
 
+const EXTENSION_BY_TYPE = { 'application/pdf': '.pdf', 'image/png': '.png', 'image/jpeg': '.jpg' };
+
+/**
+ * Nome de arquivo para download criado a partir do título, sem revelar o
+ * nome original do arquivo enviado (que pode conter dados pessoais).
+ */
+export function downloadName(title, contentType) {
+  const base = String(title || 'documento')
+    // eslint-disable-next-line no-control-regex
+    .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, 80) || 'documento';
+  return base + (EXTENSION_BY_TYPE[contentType] || '');
+}
+
 /** Salva um Blob no dispositivo do usuário. */
 export function saveBlob(blob, fileName) {
   const url = URL.createObjectURL(blob);

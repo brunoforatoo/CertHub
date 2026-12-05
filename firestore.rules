@@ -35,6 +35,9 @@ service cloud.firestore {
         && request.resource.data.displayName is string
         && request.resource.data.displayName.size() <= 100
         && optionalString(request.resource.data.email, 254)
+        // O e-mail salvo no perfil só pode ser o da própria conta.
+        && (request.resource.data.email == null
+              || request.resource.data.email == request.auth.token.get('email', null))
         && validTimestamps(request.resource.data);
       allow delete: if false;
 

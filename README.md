@@ -7,14 +7,14 @@ Plataforma pessoal para armazenar, organizar, visualizar e compartilhar certific
 
 ## Funcionalidades
 
-- **Contas:** cadastro com e-mail e senha, login com Google, recuperação de senha, logout e edição do nome.
+- **Contas:** cadastro com e-mail e senha, login com Google, "Lembrar de mim", recuperação de senha, logout e edição do nome.
 - **Certificados:** upload de PDF, PNG ou JPG (até 10 MB) com barra de progresso e cancelamento; título (obrigatório), categoria, carga horária, início e término do curso, tags e descrição; edição com troca de arquivo; exclusão.
 - **Organização:** categorias com cor, busca sem acentos, filtro por categoria e ordenação (os filtros ficam na URL).
 - **Painel:** totais, horas certificadas, links ativos, adicionados recentemente e distribuição por categoria.
 - **Visualização:** PDF e imagem dentro do app, abertura em tela cheia e download.
 - **Compartilhamento:** link de um certificado ou de uma coleção, com mensagem, data de expiração e opção de mostrar ou não o botão de download. Os links podem ser desativados, reativados, editados ou excluídos.
 - **Página pública** (`/s/:id`): não exige login e não é indexada (`noindex`).
-- **Layout responsivo**, com tema claro e escuro conforme o sistema.
+- **Layout responsivo** (celular, tablet, notebook e monitores 2K/4K), com tema escuro de arcos azuis e superfícies de vidro.
 
 ## Como os arquivos são guardados
 
@@ -36,10 +36,16 @@ shares/{shareId}                                       link público (cópia dos
 
 - `publicUntil` é recalculado **no mesmo lote** em que um link é criado, editado, ativado, desativado ou excluído. Ele recebe o maior prazo entre os links ativos que contêm o certificado, ou fica nulo quando não há nenhum. Assim, desativar ou deixar expirar o último link do certificado bloqueia a leitura do arquivo nas regras do Firestore, e não apenas na tela.
 - Nenhuma credencial administrativa é usada. O cliente tem apenas a configuração pública do app Web.
+- O e-mail salvo no perfil precisa ser o da própria conta.
+- A página pública não expõe o nome original do arquivo enviado: o download usa o título do certificado.
+- Cabeçalhos do Hosting: Content-Security-Policy (só carrega scripts do próprio site e do Google), HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy` e `Permissions-Policy`.
+- "Lembrar de mim" desmarcado encerra a sessão quando o navegador é fechado.
+- As dependências que vão para o site não têm vulnerabilidades conhecidas (`npm audit --omit=dev`).
 
 **Limitações aceitas para o plano gratuito:**
 - "Permitir download" só controla a exibição do botão. Quem pode ver o documento consegue salvá-lo, já que sem servidor não há como separar "ver" de "baixar".
 - O acesso é por certificado, não por link. Se um certificado está em dois links ativos e um deles é desativado, quem tinha o link desativado e guardou os IDs internos ainda conseguiria ler o arquivo enquanto o outro link estiver ativo.
+- O cadastro é aberto: qualquer pessoa pode criar uma conta. Ela não vê nada dos outros usuários, mas usa a cota gratuita do projeto.
 - Cotas do Spark: 1 GiB no Firestore (centenas de certificados), 20 mil gravações e 50 mil leituras por dia. Enviar um arquivo de 10 MB usa 14 gravações, e abrir um usa 14 leituras.
 
 ## Estrutura

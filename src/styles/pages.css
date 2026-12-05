@@ -1,14 +1,16 @@
 /* ---------- Painel ---------- */
 .stats-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
 @media (max-width: 1000px) { .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 360px) { .stats-grid { grid-template-columns: 1fr; } }
 .stat-card {
   display: flex; flex-direction: column; gap: 0.25rem;
   padding: 1.1rem; text-decoration: none; color: inherit;
+  transition: border-color 0.15s, box-shadow 0.15s;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
 }
-.stat-card:hover { border-color: color-mix(in srgb, var(--primary) 40%, var(--border)); }
-.stat-card__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); margin-bottom: 0.4rem; }
-.stat-card__value { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+.stat-card:hover { border-color: rgb(61 139 255 / 60%); box-shadow: var(--shadow), var(--glow); }
+.stat-card__icon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--primary-soft); color: var(--primary-hover); margin-bottom: 0.4rem; box-shadow: 0 0 14px rgb(22 119 255 / 30%); }
+.stat-card__value { font-size: clamp(1.4rem, 3vw, 1.75rem); font-weight: 700; line-height: 1.1; }
 .stat-card__label { font-size: 0.85rem; }
 
 .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 1rem; align-items: start; }
@@ -18,7 +20,7 @@
 
 .bar-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.75rem; }
 .bar-list__row { display: flex; justify-content: space-between; gap: 0.5rem; text-decoration: none; color: inherit; font-size: 0.9rem; }
-.bar-list__row:hover .bar-list__label { color: var(--primary); }
+.bar-list__row:hover .bar-list__label { color: var(--primary-hover); }
 .bar-list__value { font-weight: 700; }
 .bar-list__track { height: 6px; margin-top: 0.3rem; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .bar-list__bar { height: 100%; border-radius: 99px; }
@@ -59,6 +61,6 @@
   padding: 0.9rem; cursor: pointer;
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
 }
-.public-collection__item:hover { border-color: var(--primary); }
+.public-collection__item:hover { border-color: rgb(61 139 255 / 60%); box-shadow: var(--shadow), var(--glow); }
 .public-collection__text { display: flex; flex-direction: column; min-width: 0; }
 .back-link { align-self: flex-start; }

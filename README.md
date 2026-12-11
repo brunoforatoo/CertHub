@@ -1,90 +1,197 @@
+<div align="center">
+
+<img src="public/favicon.svg" width="72" alt="Logo do CertHub">
+
 # CertHub
 
-Plataforma pessoal para armazenar, organizar, visualizar e compartilhar certificados, diplomas e documentos.
+**Seus certificados, diplomas e documentos em um só lugar.**
 
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black) ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB) ![React Router](https://img.shields.io/badge/React_Router-CA4245?style=for-the-badge&logo=reactrouter&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-646CFF?style=for-the-badge&logo=vite&logoColor=white) ![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=for-the-badge&logo=firebase&logoColor=black) ![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white) ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=for-the-badge&logo=playwright&logoColor=white) ![Lucide](https://img.shields.io/badge/Lucide-F56565?style=for-the-badge&logo=lucide&logoColor=white)
+Plataforma pessoal para guardar, organizar, visualizar e compartilhar certificados, no computador e no celular.
+Links de compartilhamento com prazo, coleções de certificados e controle total sobre o que fica público.
 
-**Funciona no plano gratuito (Spark) do Firebase**: não usa Cloud Storage nem Cloud Functions.
+[**Acessar o CertHub**](https://certhub-arq.web.app) · [Funcionalidades](#funcionalidades) · [Tecnologias](#tecnologias) · [Como rodar](#como-rodar)
 
-## Tecnologias
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black) ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=flat-square&logo=html5&logoColor=white) ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=flat-square&logo=css3&logoColor=white) ![React](https://img.shields.io/badge/React-20232A?style=flat-square&logo=react&logoColor=61DAFB) ![React Router](https://img.shields.io/badge/React_Router-CA4245?style=flat-square&logo=reactrouter&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white) ![Firebase](https://img.shields.io/badge/Firebase-FFCA28?style=flat-square&logo=firebase&logoColor=black) ![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=nodedotjs&logoColor=white) ![Vitest](https://img.shields.io/badge/Vitest-6E9F18?style=flat-square&logo=vitest&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat-square&logo=playwright&logoColor=white) ![Lucide](https://img.shields.io/badge/Lucide-F56565?style=flat-square&logo=lucide&logoColor=white)
 
-**Linguagens**, em que o código foi escrito:
+</div>
 
-| Linguagem | Uso |
-|---|---|
-| JavaScript (JSX) | Telas, lógica, integração com o Firebase e testes |
-| HTML | Página base que carrega o app (`index.html`) |
-| CSS | Visual: tema escuro, efeitos e layout responsivo |
-| Firebase Security Rules | Regras de segurança do banco (`firestore.rules`) |
-| JSON | Configurações (`package.json`, `firebase.json`) |
+<br>
 
-**Bibliotecas**, código pronto usado no app:
+<img src="docs/prints/inicio.jpg" alt="Painel do CertHub com totais, certificados recentes e distribuição por categoria">
 
-| Biblioteca | Uso |
-|---|---|
-| [React 19](https://react.dev) | Construção da interface em componentes |
-| [React Router 7](https://reactrouter.com) | Navegação entre as páginas |
-| [Lucide](https://lucide.dev) | Ícones |
-| [Fontsource Roboto](https://fontsource.org) | Fonte Roboto hospedada no próprio site |
+> As imagens usam dados de exemplo.
 
-**Serviços**, na nuvem do Google:
+## Sobre o projeto
 
-| Serviço | Uso |
-|---|---|
-| Firebase Authentication | Login com e-mail/senha e com Google |
-| Cloud Firestore | Banco de dados e armazenamento dos arquivos |
-| Firebase Hosting | Hospedagem do site |
+Criei o CertHub para reunir meus certificados de cursos, diplomas e documentos, que ficavam espalhados entre e-mails,
+pastas do computador e fotos no celular. Quando precisava mandar um certificado para alguém, tinha que procurar o arquivo
+e enviar por mensagem, sem nenhum controle de quem continuava com acesso.
 
-**Ferramentas de desenvolvimento**, que não vão para o site:
-
-| Ferramenta | Uso |
-|---|---|
-| [Node.js](https://nodejs.org) e npm | Executar as ferramentas e instalar dependências |
-| [Vite](https://vite.dev) | Servidor de desenvolvimento e geração do site final |
-| [Vitest](https://vitest.dev) + Testing Library | Testes unitários, de componentes e das regras |
-| [Playwright](https://playwright.dev) | Teste do fluxo completo no navegador |
-| Firebase CLI e Emulators | Publicação e testes locais sem conta |
-| ESLint | Verificação da qualidade do código |
+No CertHub, cada documento fica guardado com título, categoria, carga horária e período do curso. Para mostrar a alguém,
+basta gerar um **link**, de um certificado ou de uma coleção inteira, que pode ter data de expiração e ser desativado a
+qualquer momento. Tudo roda no **plano gratuito (Spark) do Firebase**, sem Cloud Storage e sem servidor próprio.
 
 ## Funcionalidades
 
-- **Contas:** cadastro com e-mail e senha, login com Google, "Lembrar de mim", recuperação de senha, logout e edição do nome.
-- **Certificados:** upload de PDF, PNG ou JPG (até 10 MB) com barra de progresso e cancelamento; título (obrigatório), categoria, carga horária, início e término do curso, tags e descrição; edição com troca de arquivo; exclusão.
-- **Organização:** categorias com cor, busca sem acentos, filtro por categoria e ordenação (os filtros ficam na URL).
-- **Painel:** totais, horas certificadas, links ativos, adicionados recentemente e distribuição por categoria.
-- **Visualização:** PDF e imagem dentro do app, abertura em tela cheia e download.
-- **Compartilhamento:** link de um certificado ou de uma coleção, com mensagem, data de expiração e opção de mostrar ou não o botão de download. Os links podem ser desativados, reativados, editados ou excluídos.
-- **Página pública** (`/s/:id`): não exige login e não é indexada (`noindex`).
-- **Layout responsivo** (celular, tablet, notebook e monitores 2K/4K), com tema escuro de arcos azuis e superfícies de vidro.
+### Certificados
+- Envio de **PDF, PNG ou JPG** (até 10 MB) arrastando o arquivo ou escolhendo do aparelho, com barra de progresso e opção de cancelar
+- **Título, categoria, carga horária, início e término do curso** (só o término também vale), tags e descrição
+- **Visualização** do PDF ou da imagem dentro do app, abertura em tela cheia e download
+- Edição com **troca de arquivo** e exclusão
 
-## Como os arquivos são guardados
+<table>
+  <tr>
+    <td width="50%"><img src="docs/prints/certificados.jpg" alt="Lista de certificados com busca e filtros"></td>
+    <td width="50%"><img src="docs/prints/detalhe.jpg" alt="Detalhes de um certificado com o documento aberto"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/prints/novo-certificado.jpg" alt="Formulário de novo certificado"></td>
+  </tr>
+</table>
 
-Para caber no plano gratuito, cada arquivo é dividido em pedaços de 768 KiB e salvo no Firestore:
+### Organização
+- **Categorias** com cor, usadas nos filtros e no painel
+- **Busca** por título, descrição ou tag, sem diferenciar acentos
+- Filtro por categoria e ordenação (mais recentes, mais antigos, título ou término mais recente)
+- **Painel** com total de certificados, horas certificadas, links ativos e distribuição por categoria
 
-```
-users/{uid}/certificates/{certId}                     metadados + file { id, chunks, ... } + publicUntil
-users/{uid}/certificates/{certId}/chunks/{fileId}-000  pedaços do arquivo (tipo bytes)
-shares/{shareId}                                       link público (cópia dos metadados exibidos)
-```
+<img src="docs/prints/categorias.jpg" alt="Tela de categorias">
 
-## Segurança
+### Compartilhamento
+- **Link de um certificado** ou de uma **coleção** com vários certificados
+- Mensagem opcional, **data de expiração** e opção de mostrar ou esconder o botão de download
+- Links podem ser **desativados, reativados, editados ou excluídos** a qualquer momento
+- **Página pública** sem login, que não aparece em buscadores
 
-| Recurso | Quem acessa |
+<table>
+  <tr>
+    <td width="50%"><img src="docs/prints/compartilhar.jpg" alt="Janela de nova coleção compartilhada"></td>
+    <td width="50%"><img src="docs/prints/compartilhamentos.jpg" alt="Lista de links compartilhados, ativos e desativados"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/prints/publico-colecao.jpg" alt="Página pública de uma coleção"></td>
+    <td width="50%"><img src="docs/prints/publico-documento.jpg" alt="Página pública de um certificado"></td>
+  </tr>
+</table>
+
+### E também
+- **Login** com conta Google ou e-mail e senha, com "Lembrar de mim" e recuperação de senha
+- **Tema escuro** com arcos azuis e superfícies de vidro
+- **Layout responsivo**, do celular pequeno a monitores 2K e 4K
+
+<table>
+  <tr>
+    <td width="25%"><img src="docs/prints/celular-inicio.jpg" alt="Painel no celular"></td>
+    <td width="25%"><img src="docs/prints/celular-certificados.jpg" alt="Certificados no celular"></td>
+    <td width="25%"><img src="docs/prints/celular-publico.jpg" alt="Página pública no celular"></td>
+    <td width="25%"><img src="docs/prints/login.jpg" alt="Tela de login"></td>
+  </tr>
+</table>
+
+## Tecnologias
+
+| Parte | Tecnologia |
 |---|---|
-| Perfil, categorias e certificados | Somente o dono. Os dados são validados: tipos, tamanhos, campos permitidos e a quantidade de pedaços, que precisa ser coerente com o tamanho do arquivo. |
-| Pedaços do arquivo | O dono. Um visitante só lê **por ID** (sem listar) enquanto `publicUntil` do certificado estiver no futuro. |
-| `shares/{id}` | Qualquer pessoa **lê pelo ID** se o link estiver ativo e não expirado. A listagem é permitida só ao dono. |
+| Linguagens | JavaScript (JSX), HTML e CSS |
+| Interface | [React 19](https://react.dev) com [React Router 7](https://reactrouter.com) |
+| Ícones e fonte | [Lucide](https://lucide.dev) e Roboto ([Fontsource](https://fontsource.org)), servidos pelo próprio site |
+| Login | Firebase Authentication (Google e e-mail/senha) |
+| Banco de dados e arquivos | Cloud Firestore, com atualização em tempo real |
+| Hospedagem | Firebase Hosting |
+| Build e desenvolvimento | [Vite](https://vite.dev) e [Node.js](https://nodejs.org) |
+| Testes | [Vitest](https://vitest.dev), Testing Library, Firebase Emulators e [Playwright](https://playwright.dev) |
+| Qualidade | ESLint |
 
-- `publicUntil` é recalculado **no mesmo lote** em que um link é criado, editado, ativado, desativado ou excluído. Ele recebe o maior prazo entre os links ativos que contêm o certificado, ou fica nulo quando não há nenhum. Assim, desativar ou deixar expirar o último link do certificado bloqueia a leitura do arquivo nas regras do Firestore, e não apenas na tela.
-- Nenhuma credencial administrativa é usada. O cliente tem apenas a configuração pública do app Web.
-- O e-mail salvo no perfil precisa ser o da própria conta.
-- A página pública não expõe o nome original do arquivo enviado: o download usa o título do certificado.
-- Cabeçalhos do Hosting: Content-Security-Policy (só carrega scripts do próprio site e do Google), HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy` e `Permissions-Policy`.
-- "Lembrar de mim" desmarcado encerra a sessão quando o navegador é fechado.
-- As dependências que vão para o site não têm vulnerabilidades conhecidas (`npm audit --omit=dev`).
+### Decisões do projeto
+- **Plano gratuito**: sem Cloud Storage, cada arquivo é dividido em pedaços de 768 KiB e salvo no próprio Firestore.
+- **Segurança no servidor**: as regras do Firestore garantem que cada usuário só lê e grava os próprios dados e validam cada campo gravado. As senhas ficam com o Firebase Authentication, nunca no app.
+- **Arquivos nunca são públicos por padrão**: um visitante só consegue ler um arquivo enquanto existir um link **ativo e dentro do prazo** com aquele certificado. Desativar ou deixar expirar o link bloqueia o arquivo nas regras, e não só na tela.
+- **Proteções do navegador**: Content-Security-Policy, HSTS e outros cabeçalhos de segurança no Hosting.
+- **Código organizado em camadas**: telas em `pages/`, peças reutilizáveis em `components/`, acesso ao Firebase em `services/` e regras de negócio em `utils/`.
 
-**Limitações aceitas para o plano gratuito:**
-- "Permitir download" só controla a exibição do botão. Quem pode ver o documento consegue salvá-lo, já que sem servidor não há como separar "ver" de "baixar".
-- O acesso é por certificado, não por link. Se um certificado está em dois links ativos e um deles é desativado, quem tinha o link desativado e guardou os IDs internos ainda conseguiria ler o arquivo enquanto o outro link estiver ativo.
-- O cadastro é aberto: qualquer pessoa pode criar uma conta. Ela não vê nada dos outros usuários, mas usa a cota gratuita do projeto.
-- Cotas do Spark: 1 GiB no Firestore (centenas de certificados), 20 mil gravações e 50 mil leituras por dia. Enviar um arquivo de 10 MB usa 14 gravações, e abrir um usa 14 leituras.
+## Estrutura do código
+
+```
+certhub/
+├── firebase.json            hospedagem, cabeçalhos de segurança e emuladores
+├── firestore.rules          regras de segurança do banco
+├── firestore.indexes.json   índices do Firestore
+├── index.html               página base
+├── src/
+│   ├── main.jsx / App.jsx   entrada do app e rotas
+│   ├── firebase/config.js   conexão com o Firebase (ou com os emuladores)
+│   ├── contexts/            login, dados em tempo real e avisos (toasts)
+│   ├── services/            tudo que lê ou grava no Firebase: auth, certificates,
+│   │                        categories, shares e fileStore (arquivos em pedaços)
+│   ├── hooks/               lógica reutilizável das telas
+│   ├── components/          ui/, layout/, certificates/, shares/, categories/
+│   ├── pages/               uma tela por arquivo (painel, certificados, categorias,
+│   │                        compartilhamentos, configurações, página pública, login...)
+│   ├── utils/               validação, formatação, arquivos e regras de acesso
+│   └── styles/              visual (base, layout, componentes e páginas)
+├── tests/
+│   ├── rules/               testes das regras de segurança
+│   └── e2e/smoke.cjs        fluxo completo no navegador
+└── docs/prints/             imagens deste README
+```
+
+### Dados no Firestore
+
+```
+users/{uid}                                          perfil
+users/{uid}/categories/{id}                          categorias
+users/{uid}/certificates/{id}                        dados do certificado e do arquivo
+users/{uid}/certificates/{id}/chunks/{arquivo}-000   pedaços do arquivo
+shares/{id}                                          links compartilhados (públicos por ID)
+```
+
+## Como rodar
+
+Requisitos: [Node.js](https://nodejs.org) 22 ou superior e Java 11 ou superior (para os emuladores do Firebase).
+
+```bash
+npm install
+```
+
+### Testar no computador, sem conta no Firebase
+
+Em um terminal, os emuladores (deixe aberto):
+```bash
+npm run emulators
+```
+Em outro terminal, o app:
+```bash
+npm run dev:emulators
+```
+Acesse http://localhost:5173. A interface dos emuladores fica em http://localhost:4000.
+
+### Testes
+
+```bash
+npm test             # testes unitários e de componentes
+npm run test:rules   # regras de segurança (usa o emulador)
+npm run test:e2e     # fluxo completo (com os dois terminais acima rodando)
+npm run lint
+```
+
+### Publicar
+
+1. Crie um projeto no [Firebase](https://console.firebase.google.com) e ative **Authentication** (Google e E-mail/senha) e **Firestore**. Não precisa do plano pago.
+2. Copie `.env.example` para `.env.local` e preencha com a configuração do app Web do seu projeto.
+3. Associe o projeto e publique:
+   ```bash
+   npx firebase login
+   npx firebase use --add
+   npm run deploy
+   ```
+
+> O `npm run deploy` gera o site e envia junto as regras e os índices do Firestore. Para publicar uma alteração, rode o mesmo comando de novo.
+
+### Limites do plano gratuito
+- 1 GiB no Firestore (centenas de certificados), 20 mil gravações e 50 mil leituras por dia.
+- "Permitir download" só esconde o botão: quem pode ver o documento consegue salvá-lo.
+- O cadastro é aberto. Outras contas não veem nada seu, mas usam a mesma cota.
+
+## Autor
+
+Feito por **Bruno Forato** · [GitHub](https://github.com/brunoforatoo)

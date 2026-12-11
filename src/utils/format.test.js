@@ -29,8 +29,8 @@ describe('format', () => {
 
   it('formata horas', () => {
     expect(formatHours(null)).toBeNull();
-    expect(formatHours(40)).toBe('40 h');
-    expect(formatHours(2.5)).toBe('2,5 h');
+    expect(formatHours(40)).toBe('40\u00a0h');
+    expect(formatHours(2.5)).toBe('2,5\u00a0h');
   });
 
   it('formata o período do curso', () => {

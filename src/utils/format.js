@@ -38,7 +38,7 @@ export function formatFileSize(bytes) {
 
 export function formatHours(hours) {
   if (hours == null || hours === '') return null;
-  return `${Number(hours).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} h`;
+  return `${Number(hours).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}\u00a0h`; // espaço que não quebra linha
 }
 
 export function fileTypeLabel(contentType) {

@@ -1,0 +1,221 @@
+/* ---------- Página pública (link compartilhado) ---------- */
+.svg-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+.share-page { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+
+/* Cabeçalho: logo, pesquisa e quem compartilhou */
+.share-header {
+  position: sticky; top: 0; z-index: 20;
+  display: grid; grid-template-columns: auto auto; justify-content: space-between; align-items: center;
+  gap: 0.75rem 1.5rem;
+  padding: 0.85rem clamp(1rem, 4vw, 3.5rem);
+  background: rgb(4 6 26 / 72%);
+  border-bottom: 1px solid var(--border);
+}
+.share-header--search { grid-template-columns: auto minmax(0, 1fr) auto; justify-content: stretch; }
+.share-brand {
+  display: inline-flex; align-items: center; gap: 0.6rem;
+  font-size: 1.3rem; font-weight: 700; color: var(--text); text-decoration: none;
+}
+.share-search { position: relative; justify-self: center; width: 100%; max-width: 38rem; }
+.share-search svg {
+  position: absolute; left: 0.95rem; top: 50%; transform: translateY(-50%);
+  color: var(--text-muted); pointer-events: none;
+}
+.share-search input {
+  min-height: 44px; padding-left: 2.7rem;
+  border-radius: 12px; border-color: var(--border-strong);
+  background: rgb(255 255 255 / 5%);
+}
+.share-owner {
+  justify-self: end; display: inline-flex; align-items: center; gap: 0.6rem;
+  min-width: 0; max-width: 20rem;
+  padding: 0.4rem 0.95rem 0.4rem 0.4rem;
+  border: 1px solid var(--border-strong); border-radius: 12px;
+  background: rgb(255 255 255 / 4%);
+}
+.share-owner__avatar {
+  flex: none; display: grid; place-items: center;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: rgb(255 255 255 / 12%);
+  font-size: 0.75rem; font-weight: 700; letter-spacing: 0.03em;
+}
+.share-owner__name { min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 760px) {
+  .share-header--search { grid-template-columns: auto auto; justify-content: space-between; }
+  .share-header--search .share-search { grid-column: 1 / -1; grid-row: 2; max-width: none; }
+}
+@media (max-width: 420px) {
+  .share-brand { font-size: 1.15rem; }
+  /* Só o avatar; o nome continua disponível para leitores de tela. */
+  .share-owner { padding: 0.3rem; border-radius: 50%; }
+  .share-owner__name {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0, 0, 0, 0); border: 0;
+  }
+}
+
+.share-main {
+  flex: 1; width: 100%; max-width: 80rem; margin: 0 auto;
+  padding: clamp(1.5rem, 4vw, 3rem) clamp(1rem, 4vw, 3.5rem) 2.5rem;
+  display: flex; flex-direction: column; gap: 1.25rem;
+}
+
+/* Título da coleção, abas e filtros */
+.share-intro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem 2rem; }
+.share-intro__text { flex: 1 1 22rem; min-width: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.share-eyebrow {
+  font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text-muted);
+}
+.share-title {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.9rem;
+  font-size: clamp(1.75rem, 4.5vw, 2.6rem); line-height: 1.15; overflow-wrap: anywhere;
+}
+.share-count {
+  display: inline-grid; place-items: center;
+  min-width: 2.1rem; height: 2.1rem; padding: 0 0.55rem;
+  border: 1px solid var(--border-strong); border-radius: 999px;
+  background: rgb(255 255 255 / 6%);
+  font-size: 1rem; font-weight: 600; color: var(--text-muted);
+}
+.share-description { max-width: 48rem; white-space: pre-wrap; color: var(--text-muted); }
+.share-expiry { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.85rem; color: var(--text-muted); }
+
+.share-toolbar { display: flex; align-items: center; gap: 0.6rem; max-width: 100%; }
+.share-tabs {
+  display: flex; gap: 4px; padding: 4px; min-width: 0;
+  overflow-x: auto; scrollbar-width: none;
+  background: rgb(255 255 255 / 4%);
+  border: 1px solid var(--border); border-radius: 12px;
+}
+.share-tabs::-webkit-scrollbar { display: none; }
+.share-tabs button {
+  flex: 1 0 auto; padding: 0.55rem 1rem;
+  border: 0; border-radius: 9px; background: none;
+  color: var(--text-muted); font-weight: 500; white-space: nowrap;
+  cursor: pointer; transition: background 0.15s, color 0.15s;
+}
+.share-tabs button:hover { color: var(--text); }
+.share-tabs button[aria-pressed='true'] { background: rgb(255 255 255 / 12%); color: #fff; }
+
+.share-filter-btn {
+  position: relative; flex: none; display: grid; place-items: center;
+  width: 46px; height: 46px;
+  border: 1px solid var(--border); border-radius: 12px;
+  background: rgb(255 255 255 / 4%); color: var(--text);
+  cursor: pointer; transition: background 0.15s, border-color 0.15s;
+}
+.share-filter-btn:hover, .share-filter-btn[aria-expanded='true'] { background: rgb(255 255 255 / 10%); border-color: var(--border-strong); }
+.share-filter-btn__count {
+  position: absolute; top: -6px; right: -6px;
+  display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px;
+  border-radius: 999px; background: var(--primary); color: #fff;
+  font-size: 0.7rem; font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  .share-toolbar { width: 100%; }
+  .share-tabs { flex: 1; }
+}
+@media (max-width: 400px) {
+  /* Três abas de mesma largura; "Mais Acessados" pode ocupar duas linhas. */
+  .share-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .share-tabs button { padding: 0.45rem 0.4rem; font-size: 0.85rem; line-height: 1.15; white-space: normal; }
+  .share-filter-btn { width: 42px; height: auto; align-self: stretch; }
+}
+
+.share-filters {
+  display: flex; flex-wrap: wrap; align-items: flex-end; gap: 0.75rem 1rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
+}
+.share-filters__field { flex: 1 1 12rem; max-width: 18rem; display: flex; flex-direction: column; gap: 0.35rem; font-size: 0.85rem; font-weight: 600; }
+.share-filters__field select { min-height: 42px; border-radius: 12px; }
+.share-filters__clear { padding: 0.6rem 0; }
+.share-results { font-size: 0.88rem; color: var(--text-muted); }
+
+/* Cartões da coleção */
+.share-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); gap: 1.25rem; }
+.share-card {
+  display: flex; flex-direction: column; min-width: 0;
+  background: linear-gradient(160deg, rgb(24 32 88 / 50%), rgb(8 11 40 / 62%));
+  border: 1px solid var(--border); border-radius: 16px;
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.share-card:hover { border-color: rgb(61 139 255 / 55%); box-shadow: var(--shadow), var(--glow); }
+.share-card__body { flex: 1; display: flex; gap: 1rem; min-width: 0; padding: 1.25rem 1.25rem 1.1rem; }
+.share-card__text { min-width: 0; display: flex; flex-direction: column; gap: 0.45rem; }
+.share-card__title {
+  font-size: 1.08rem; line-height: 1.35; overflow-wrap: anywhere;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.share-card__meta { font-size: 0.9rem; line-height: 1.65; color: var(--text-muted); }
+/* Texto corrido: quando a data quebra de linha, o "•" fica logo depois dela. */
+.share-card__meta span { display: inline; }
+.share-card__meta svg { display: inline-block; vertical-align: -0.17em; margin-right: 0.35rem; }
+.share-card__meta span:not(:last-child)::after { content: '•'; margin: 0 0.5rem; opacity: 0.7; }
+.share-card__footer {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem;
+  padding: 0.85rem 1.25rem;
+  border-top: 1px solid var(--border);
+  background: rgb(255 255 255 / 3%);
+  border-radius: 0 0 16px 16px;
+}
+.share-chip {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.3rem 0.75rem; border-radius: 999px;
+  border: 1px solid rgb(61 139 255 / 35%); background: rgb(61 139 255 / 12%);
+  color: #9cc5ff; font-size: 0.82rem; font-weight: 600;
+}
+.share-view-btn {
+  margin-left: auto; display: inline-flex; align-items: center; gap: 0.5rem;
+  min-height: 40px; padding: 0.5rem 0.95rem;
+  border: 1px solid var(--border-strong); border-radius: 10px;
+  background: rgb(255 255 255 / 5%); color: var(--text);
+  font-size: 0.9rem; font-weight: 600; white-space: nowrap;
+  cursor: pointer; transition: background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.share-view-btn:hover { background: rgb(255 255 255 / 11%); border-color: rgb(255 255 255 / 45%); box-shadow: var(--glow); }
+
+/* Ícone do tema do certificado */
+.topic-tile {
+  position: relative; flex: none; display: grid; place-items: center;
+  width: 64px; height: 64px; border-radius: 16px;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(150deg, #10194a, #0a0f30) padding-box,
+    linear-gradient(140deg, #2dd4bf, #3b82f6 55%, #6366f1) border-box;
+  box-shadow: 0 0 20px rgb(45 212 191 / 12%), inset 0 0 16px rgb(59 130 246 / 22%);
+}
+.topic-tile__badge {
+  position: absolute; right: -5px; bottom: -5px;
+  display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%;
+  background: #0a0f30; border: 1.5px solid #3b82f6; color: #7dd3fc;
+}
+@media (max-width: 400px) {
+  .topic-tile { width: 54px; height: 54px; border-radius: 14px; }
+  .share-card__body { padding: 1.1rem 1rem 1rem; gap: 0.85rem; }
+  .share-card__footer { padding: 0.75rem 1rem; }
+}
+
+/* Documento aberto */
+.share-back {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.4rem 0; border: 0; background: none;
+  color: var(--text-muted); font-weight: 600; cursor: pointer;
+}
+.share-back:hover { color: var(--text); }
+.share-document { display: grid; grid-template-columns: minmax(0, 1fr) 22rem; gap: 1.25rem; align-items: start; }
+.share-document__info { display: flex; flex-direction: column; gap: 1rem; }
+.share-document__heading { display: flex; align-items: center; gap: 0.9rem; }
+.share-document__heading .detail-title { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 960px) { .share-document { grid-template-columns: 1fr; } }
+
+.share-footer {
+  display: flex; align-items: center; justify-content: center; gap: 0.4rem;
+  padding: 1.75rem 1rem 2rem;
+  color: var(--text-muted); font-size: 0.9rem;
+}

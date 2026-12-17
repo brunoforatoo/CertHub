@@ -50,7 +50,7 @@
 /* ---------- Cartões / cabeçalhos ---------- */
 /* Superfícies de vidro. */
 .card, .cert-card, .stat-card, .share-item, .viewer, .empty-state, .category-card,
-.public-collection__item, .sidebar, .topbar, .auth-card, .public-header {
+.share-card, .share-filters, .sidebar, .topbar, .auth-card, .share-header {
   -webkit-backdrop-filter: var(--blur);
   backdrop-filter: var(--blur);
 }

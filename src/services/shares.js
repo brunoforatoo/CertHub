@@ -1,5 +1,6 @@
 import {
-  collection, doc, onSnapshot, getDoc, getDocs, query, where, writeBatch, serverTimestamp, Timestamp,
+  collection, doc, onSnapshot, getDoc, getDocs, query, where, writeBatch, updateDoc,
+  serverTimestamp, Timestamp, increment, deleteField,
 } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { LIMITS } from '../utils/constants';
@@ -168,6 +169,7 @@ export async function removeCertificateFromShares(uid, certId) {
       batch.update(d.ref, {
         certificateIds,
         items: data.items.filter((item) => item.id !== certId),
+        [`views.${certId}`]: deleteField(),
         updatedAt: serverTimestamp(),
       });
     }
@@ -184,4 +186,16 @@ export async function getPublicShare(shareId) {
     if (error.code === 'permission-denied') return null;
     throw error;
   }
+}
+
+/**
+ * Registra um acesso de visitante a um certificado do link. As regras do
+ * Firestore só aceitam somar exatamente 1 a um certificado que faz parte de
+ * um link ativo e dentro do prazo, sem alterar mais nada no documento.
+ */
+export function registerView(shareId, certId) {
+  return updateDoc(doc(db, 'shares', shareId), {
+    [`views.${certId}`]: increment(1),
+    lastViewed: certId,
+  });
 }

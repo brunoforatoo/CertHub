@@ -142,7 +142,8 @@ service cloud.firestore {
       function validShare(data) {
         return data.keys().hasOnly([
             'ownerId', 'ownerName', 'type', 'title', 'description', 'certificateIds',
-            'items', 'allowDownload', 'active', 'expiresAt', 'createdAt', 'updatedAt'
+            'items', 'allowDownload', 'active', 'expiresAt', 'createdAt', 'updatedAt',
+            'views', 'lastViewed'
           ])
           && data.keys().hasAll([
             'ownerId', 'ownerName', 'type', 'title', 'description', 'certificateIds',
@@ -161,7 +162,26 @@ service cloud.firestore {
           && data.allowDownload is bool
           && data.active is bool
           && (data.expiresAt == null || data.expiresAt is timestamp)
+          // Contador de acessos (mantido pelos visitantes, veja validViewIncrement).
+          && (data.get('views', null) == null || data.views is map)
+          && (data.get('lastViewed', null) == null || data.lastViewed is string)
           && validTimestamps(data);
+      }
+
+      // Contador de acessos: qualquer visitante de um link ativo soma exatamente
+      // 1 ao certificado que abriu, sem poder alterar mais nada no documento.
+      function validViewIncrement() {
+        let before = resource.data;
+        let after = request.resource.data;
+        let certId = after.get('lastViewed', null);
+        let oldViews = before.get('views', {});
+        return certId is string
+          && certId in before.certificateIds
+          && after.diff(before).affectedKeys().hasOnly(['views', 'lastViewed'])
+          && after.views is map
+          && after.views.diff(oldViews).affectedKeys().hasOnly([certId])
+          && after.views.get(certId, 0) is int
+          && after.views.get(certId, 0) == oldViews.get(certId, 0) + 1;
       }
 
       // Qualquer pessoa com o link lê um compartilhamento ativo e não expirado.
@@ -172,6 +192,7 @@ service cloud.firestore {
       allow update: if isOwner(resource.data.ownerId)
         && request.resource.data.ownerId == resource.data.ownerId
         && validShare(request.resource.data);
+      allow update: if isAvailable(resource.data) && validViewIncrement();
       allow delete: if isOwner(resource.data.ownerId);
     }
 

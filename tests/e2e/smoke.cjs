@@ -13,6 +13,10 @@ const path = require('path');
 const OUT = fs.mkdtempSync(path.join(os.tmpdir(), 'certhub-e2e-'));
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:5173';
 
+/** Abre um certificado da coleção pública pelo botão "Visualizar Certificado" do cartão. */
+const openCard = (p, title) => p.locator('.share-card', { hasText: title })
+  .getByRole('button', { name: /Visualizar Certificado/ }).click();
+
 // PDF mínimo válido
 const pdf = `%PDF-1.4
 1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj
@@ -167,9 +171,18 @@ const errors = [];
 
   await vpage.goto(collectionUrl);
   await vpage.getByRole('heading', { name: 'Meu portfólio' }).waitFor();
-  const items = await vpage.locator('.public-collection__item').count();
+  const items = await vpage.locator('.share-card').count();
   await vpage.screenshot({ path: `${OUT}/06-publico-colecao.png` });
-  await vpage.locator('.public-collection__item', { hasText: 'Bacharelado' }).click();
+  await vpage.getByPlaceholder('Pesquisar certificado...').fill('bacharel');
+  const found = await vpage.locator('.share-card').count();
+  await vpage.getByPlaceholder('Pesquisar certificado...').fill('');
+  log('pesquisa na coleção "bacharel" ->', found, 'card(s)');
+  await vpage.getByRole('button', { name: 'Filtros' }).click();
+  await vpage.getByLabel('Tag').selectOption('react');
+  const byTag = await vpage.locator('.share-card').count();
+  await vpage.getByRole('button', { name: 'Limpar filtros' }).click();
+  log('filtro por tag "react" ->', byTag, 'card(s)');
+  await openCard(vpage, 'Bacharelado');
   await vpage.locator('iframe.viewer__frame').waitFor();
   const hasDownload = await vpage.getByRole('button', { name: 'Baixar documento' }).count();
   log('coleção com', items, 'itens; arquivo substituído carregado; botão de download visível?', hasDownload > 0);
@@ -185,7 +198,7 @@ const errors = [];
 
   // O certificado continua na coleção ativa, então o arquivo segue acessível por ela.
   await vpage.goto(collectionUrl);
-  await vpage.locator('.public-collection__item', { hasText: 'Desenvolvimento Web' }).click();
+  await openCard(vpage, 'Desenvolvimento Web');
   await vpage.locator('iframe.viewer__frame').waitFor();
   log('mesmo certificado continua visível pela coleção ativa');
 
@@ -195,12 +208,20 @@ const errors = [];
   await vpage.getByRole('heading', { name: 'Meu portfólio' }).waitFor();
   await page.locator('.share-item', { hasText: 'Meu portfólio' }).getByRole('button', { name: /Desativar/ }).click();
   await page.locator('.share-item', { hasText: 'Meu portfólio' }).getByText('Desativado').waitFor();
-  await vpage.locator('.public-collection__item', { hasText: 'Desenvolvimento Web' }).click();
+  await openCard(vpage, 'Desenvolvimento Web');
   await vpage.getByText('Este documento não está disponível').waitFor();
   log('coleção desativada: leitura do arquivo bloqueada pelas regras');
   await page.locator('.share-item', { hasText: 'Meu portfólio' }).getByRole('button', { name: /Reativar/ }).click();
   await page.locator('.share-item', { hasText: 'Meu portfólio' }).getByText('Ativo').waitFor();
   await vpage.screenshot({ path: `${OUT}/07-link-desativado.png` });
+
+  // 11b. Contador de acessos: o visitante abriu dois certificados da coleção (cada um conta uma vez).
+  await vpage.goto(collectionUrl);
+  await vpage.getByRole('button', { name: 'Mais Acessados' }).click();
+  await vpage.locator('.share-card').first().getByText('1 acesso').waitFor();
+  await page.goto(`${BASE}/compartilhamentos`);
+  await page.locator('.share-item', { hasText: 'Meu portfólio' }).getByText(/2 acessos/).waitFor();
+  log('contador de acessos: aba "Mais Acessados" e total para o dono OK');
 
   // 12. Mobile
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, storageState: await owner.storageState() });
@@ -219,6 +240,8 @@ const errors = [];
   await mpage.screenshot({ path: `${OUT}/09-mobile-menu.png` });
   await mpage.goto(collectionUrl);
   await mpage.getByRole('heading', { name: 'Meu portfólio' }).waitFor();
+  await mpage.waitForTimeout(500);
+  log('mobile: overflow na página pública?', await mpage.evaluate(() => document.documentElement.scrollWidth > window.innerWidth));
   await mpage.screenshot({ path: `${OUT}/10-mobile-publico.png` });
   for (const path of ['/certificados', '/compartilhamentos', '/categorias', '/certificados/novo', '/configuracoes']) {
     await mpage.goto(BASE + path);
@@ -234,7 +257,7 @@ const errors = [];
   await page.getByText('Certificado excluído.').waitFor();
   await vpage.goto(collectionUrl);
   await vpage.getByRole('heading', { name: 'Meu portfólio' }).waitFor();
-  log('após excluir, coleção tem', await vpage.locator('.public-collection__item').count(), 'item(ns)');
+  log('após excluir, coleção tem', await vpage.locator('.share-card').count(), 'item(ns)');
 
   // 14. Logout
   await page.getByRole('button', { name: 'Sair' }).click();

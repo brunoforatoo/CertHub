@@ -1,7 +1,8 @@
-import { Copy, ExternalLink, Pencil, Power, PowerOff, Trash2, Layers, FileBadge, Download } from 'lucide-react';
+import { Copy, ExternalLink, Pencil, Power, PowerOff, Trash2, Layers, FileBadge, Download, Eye } from 'lucide-react';
 import Badge from '../ui/Badge';
 import { getShareUrl, shareStatus } from '../../services/shares';
 import { formatDate, formatDateTime } from '../../utils/format';
+import { formatViews, totalViews } from '../../utils/publicShare';
 
 const STATUS = {
   active: { label: 'Ativo', tone: 'success' },
@@ -13,6 +14,7 @@ export default function ShareItem({ share, onCopy, onToggle, onEdit, onDelete, b
   const status = STATUS[shareStatus(share)];
   const url = getShareUrl(share.id);
   const TypeIcon = share.type === 'collection' ? Layers : FileBadge;
+  const views = totalViews(share);
 
   return (
     <article className={`share-item ${share.active ? '' : 'share-item--inactive'}`}>
@@ -27,6 +29,7 @@ export default function ShareItem({ share, onCopy, onToggle, onEdit, onDelete, b
           {' · '}criado em {formatDateTime(share.createdAt)}
           {share.expiresAt && ` · expira em ${formatDate(share.expiresAt)}`}
           {share.allowDownload && <> · <Download size={12} aria-hidden="true" /> download permitido</>}
+          {views > 0 && <> · <Eye size={12} aria-hidden="true" /> {formatViews(views)}</>}
         </p>
         <code className="share-item__url">{url}</code>
       </div>

@@ -1,6 +1,6 @@
-import { afterAll, beforeAll, beforeEach, describe, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp, Timestamp, Bytes } from 'firebase/firestore';
+import { doc, getDoc, setDoc, updateDoc, deleteDoc, collection, query, where, getDocs, serverTimestamp, Timestamp, Bytes, increment } from 'firebase/firestore';
 import { createEnv } from './helpers';
 
 let env;
@@ -191,6 +191,59 @@ describe('compartilhamentos', () => {
 
   it('coleções desconhecidas são negadas', async () => {
     await assertFails(setDoc(doc(db(ALICE), 'outros/x'), { a: 1 }));
+  });
+});
+
+describe('contador de acessos dos links', () => {
+  const colecao = (overrides = {}) => share(ALICE, {
+    type: 'collection',
+    certificateIds: ['c1', 'c2'],
+    items: [{ id: 'c1', title: 'A' }, { id: 'c2', title: 'B' }],
+    createdAt: Timestamp.now(),
+    updatedAt: Timestamp.now(),
+    ...overrides,
+  });
+  const view = (certId, amount = 1, extra = {}) => ({ [`views.${certId}`]: increment(amount), lastViewed: certId, ...extra });
+
+  it('visitante soma exatamente 1 acesso a um certificado do link', async () => {
+    await seed('shares/v1', colecao());
+    const ref = doc(db(null), 'shares/v1');
+    await assertSucceeds(updateDoc(ref, view('c1')));
+    await assertSucceeds(updateDoc(ref, view('c1')));
+    await assertSucceeds(updateDoc(ref, view('c2')));
+    let views;
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      views = (await getDoc(doc(ctx.firestore(), 'shares/v1'))).data().views;
+    });
+    expect(views).toEqual({ c1: 2, c2: 1 });
+  });
+
+  it('não aceita somar mais de 1, valor arbitrário, outro certificado ou outros campos', async () => {
+    await seed('shares/v2', colecao());
+    const ref = doc(db(null), 'shares/v2');
+    await assertFails(updateDoc(ref, view('c1', 2)));
+    await assertFails(updateDoc(ref, { 'views.c1': 100, lastViewed: 'c1' }));
+    await assertFails(updateDoc(ref, view('fora-do-link')));
+    await assertFails(updateDoc(ref, { 'views.c1': increment(1), 'views.c2': increment(1), lastViewed: 'c1' }));
+    await assertFails(updateDoc(ref, view('c1', 1, { title: 'Alterado' })));
+    await assertFails(updateDoc(ref, view('c1', 1, { active: false })));
+    await assertFails(updateDoc(ref, { 'views.c1': increment(1) }));
+    await assertFails(updateDoc(ref, view('c1', -1)));
+  });
+
+  it('não conta acesso em link desativado ou expirado', async () => {
+    await seed('shares/v3', colecao({ active: false }));
+    await seed('shares/v4', colecao({ expiresAt: Timestamp.fromMillis(Date.now() - 60_000) }));
+    await assertFails(updateDoc(doc(db(null), 'shares/v3'), view('c1')));
+    await assertFails(updateDoc(doc(db(null), 'shares/v4'), view('c1')));
+  });
+
+  it('dono continua editando o link depois de receber acessos', async () => {
+    await seed('shares/v5', colecao({ views: { c1: 3 }, lastViewed: 'c1' }));
+    await assertSucceeds(updateDoc(doc(db(ALICE), 'shares/v5'), { title: 'Novo título', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db(ALICE), 'shares/v5'), { active: false, updatedAt: serverTimestamp() }));
+    // Outra pessoa não usa o contador para alterar o link.
+    await assertFails(updateDoc(doc(db(BOB), 'shares/v5'), { title: 'X', updatedAt: serverTimestamp() }));
   });
 });
 

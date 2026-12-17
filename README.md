@@ -61,7 +61,8 @@ qualquer momento. Tudo roda no **plano gratuito (Spark) do Firebase**, sem Cloud
 - **Link de um certificado** ou de uma **coleção** com vários certificados
 - Mensagem opcional, **data de expiração** e opção de mostrar ou esconder o botão de download
 - Links podem ser **desativados, reativados, editados ou excluídos** a qualquer momento
-- **Página pública** sem login, que não aparece em buscadores
+- **Página pública** sem login, que não aparece em buscadores, com pesquisa, abas **Todos / Recentes / Mais Acessados** e filtros por ano e tag
+- **Contador de acessos**: cada certificado aberto pelo link conta uma vez por visita, e o dono vê o total de cada link
 
 <table>
   <tr>
@@ -142,7 +143,7 @@ users/{uid}                                          perfil
 users/{uid}/categories/{id}                          categorias
 users/{uid}/certificates/{id}                        dados do certificado e do arquivo
 users/{uid}/certificates/{id}/chunks/{arquivo}-000   pedaços do arquivo
-shares/{id}                                          links compartilhados (públicos por ID)
+shares/{id}                                          links compartilhados (públicos por ID) e contador de acessos
 ```
 
 ## Como rodar
@@ -191,6 +192,7 @@ npm run lint
 - 1 GiB no Firestore (centenas de certificados), 20 mil gravações e 50 mil leituras por dia.
 - "Permitir download" só esconde o botão: quem pode ver o documento consegue salvá-lo.
 - O cadastro é aberto. Outras contas não veem nada seu, mas usam a mesma cota.
+- O contador de acessos é registrado pelo navegador do visitante: as regras só permitem somar 1 por vez, mas não impedem alguém de inflar o número de propósito.
 
 ## Autor
 

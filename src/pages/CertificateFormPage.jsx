@@ -40,6 +40,8 @@ export default function CertificateFormPage() {
     const options = { onProgress: setProgress, signal: uploadController.current.signal };
     try {
       const data = toCertificateData(values);
+      // A categoria pode ter sido excluída enquanto o formulário estava aberto.
+      if (data.categoryId && !categories.some((c) => c.id === data.categoryId)) data.categoryId = null;
       if (isEdit) {
         await updateCertificate(user.uid, current, data, file, options);
         toast.success('Certificado atualizado.');
@@ -63,7 +65,10 @@ export default function CertificateFormPage() {
       uploadController.current.abort();
       return;
     }
-    if (!submitting) navigate(-1);
+    if (submitting) return;
+    // Aberto direto por um link, não há página anterior no app para voltar.
+    if (window.history.state?.idx > 0) navigate(-1);
+    else navigate(isEdit ? `/certificados/${id}` : '/certificados', { replace: true });
   };
 
   return (

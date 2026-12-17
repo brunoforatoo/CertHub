@@ -12,6 +12,8 @@ export default function ConfirmDialog({
     try {
       await onConfirm();
       onClose();
+    } catch {
+      // Quem chama já exibe o erro; a janela continua aberta para tentar de novo.
     } finally {
       setBusy(false);
     }

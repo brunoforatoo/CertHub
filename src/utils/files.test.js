@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { validateFile, resolveContentType, getExtension } from './files';
+import { validateFile, resolveContentType, getExtension, downloadName } from './files';
 
 const fakeFile = (name, type, size = 1000) => ({ name, type, size });
 
@@ -38,5 +38,13 @@ describe('getExtension', () => {
   it('extrai extensão em minúsculas', () => {
     expect(getExtension('A.PDF')).toBe('.pdf');
     expect(getExtension('semextensao')).toBe('');
+  });
+});
+
+describe('downloadName', () => {
+  it('usa o título com a extensão do tipo, sem caracteres inválidos', () => {
+    expect(downloadName('Curso: React / Vite?', 'application/pdf')).toBe('Curso React Vite.pdf');
+    expect(downloadName('Diploma', 'image/jpeg')).toBe('Diploma.jpg');
+    expect(downloadName('', 'image/png')).toBe('documento.png');
   });
 });

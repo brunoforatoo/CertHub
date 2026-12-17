@@ -68,6 +68,12 @@ const errors = [];
   await page.getByText('Tecnologia').first().waitFor();
   log('categoria criada');
 
+  // 3b. "Cancelar" com o formulário aberto direto por um link (sem página anterior) fica no app
+  await page.goto(`${BASE}/certificados/novo`);
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await page.waitForURL(/\/certificados$/);
+  log('cancelar sem histórico volta para a lista de certificados');
+
   // 4. Certificado PDF
   await page.goto(`${BASE}/certificados/novo`);
   await page.getByLabel('Selecionar arquivo do certificado').setInputFiles(`${OUT}/certificado.pdf`);

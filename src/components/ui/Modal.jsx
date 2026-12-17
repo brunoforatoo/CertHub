@@ -5,11 +5,16 @@ import { X } from 'lucide-react';
 export default function Modal({ open, title, onClose, children, footer, size = 'md' }) {
   const titleId = useId();
   const dialogRef = useRef(null);
+  // Guarda o onClose atual sem reexecutar o efeito: se ele dependesse de
+  // onClose, cada nova renderização da página (ex.: dados chegando em tempo
+  // real) tiraria o foco do campo que a pessoa está digitando.
+  const onCloseRef = useRef(onClose);
+  useEffect(() => { onCloseRef.current = onClose; });
 
   useEffect(() => {
     if (!open) return undefined;
     const previous = document.activeElement;
-    const onKey = (event) => event.key === 'Escape' && onClose?.();
+    const onKey = (event) => event.key === 'Escape' && onCloseRef.current?.();
     document.addEventListener('keydown', onKey);
     document.body.classList.add('no-scroll');
     dialogRef.current?.focus();
@@ -18,12 +23,12 @@ export default function Modal({ open, title, onClose, children, footer, size = '
       document.body.classList.remove('no-scroll');
       previous?.focus?.();
     };
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
   return createPortal(
-    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
+    <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onCloseRef.current?.()}>
       <div
         className={`modal modal--${size}`}
         role="dialog"

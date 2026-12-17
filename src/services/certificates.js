@@ -2,6 +2,7 @@ import { collection, doc, onSnapshot, setDoc, writeBatch, serverTimestamp } from
 import { db } from '../firebase/config';
 import { uploadFile, deleteFile, addChunkDeletes } from './fileStore';
 import { syncCertificateInShares, removeCertificateFromShares } from './shares';
+import { UserFacingError } from '../utils/errors';
 
 const certificatesRef = (uid) => collection(db, 'users', uid, 'certificates');
 
@@ -62,10 +63,20 @@ export async function updateCertificate(uid, current, data, newFile, { onProgres
     throw error;
   }
 
+  // Os links compartilhados são atualizados ANTES de apagar o arquivo antigo:
+  // se essa etapa falhar, os links continuam abrindo o arquivo anterior em vez
+  // de apontar para um arquivo que não existe mais.
+  try {
+    await syncCertificateInShares(uid, { id: current.id, ...data, file: fileInfo });
+  } catch {
+    throw new UserFacingError(
+      'O certificado foi salvo, mas os links compartilhados não foram atualizados. Salve novamente para tentar outra vez.',
+    );
+  }
+
   if (newFile && current.file?.id !== fileInfo.id) {
     await deleteFile(uid, current.id, current.file).catch(() => {});
   }
-  await syncCertificateInShares(uid, { id: current.id, ...data, file: fileInfo });
 }
 
 /** Exclui certificado, arquivo e referências em compartilhamentos. */

@@ -61,5 +61,6 @@ export function saveBlob(blob, fileName) {
   document.body.appendChild(link);
   link.click();
   link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  // Alguns navegadores (Safari, celulares) começam o download com atraso.
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
 }

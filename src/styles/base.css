@@ -40,13 +40,13 @@
 html {
   -webkit-text-size-adjust: 100%;
   background-color: var(--bg);
-  /* Faixa diagonal de luz, como no fundo de referência. */
+  /* Fundo preto com uma faixa diagonal de luz azul. */
   background-image: linear-gradient(
     135deg,
     transparent 0 44%,
-    rgb(66 76 255 / 16%) 49.6%,
-    rgb(120 130 255 / 28%) 50%,
-    rgb(66 76 255 / 16%) 50.4%,
+    rgb(22 119 255 / 10%) 49.6%,
+    rgb(22 119 255 / 22%) 50%,
+    rgb(22 119 255 / 10%) 50.4%,
     transparent 56% 100%
   );
   background-attachment: fixed;
@@ -80,12 +80,12 @@ body::after {
 body::before {
   top: calc(clamp(420px, 85vmax, 1400px) * -0.32);
   right: calc(clamp(420px, 85vmax, 1400px) * -0.5);
-  background: radial-gradient(circle at 30% 65%, rgb(24 36 170 / 70%), rgb(8 12 80 / 45%) 42%, transparent 70%);
+  background: transparent;
 }
 body::after {
   bottom: calc(clamp(420px, 85vmax, 1400px) * -0.45);
   left: calc(clamp(420px, 85vmax, 1400px) * -0.52);
-  background: radial-gradient(circle at 70% 35%, rgb(24 36 170 / 65%), rgb(8 12 80 / 40%) 42%, transparent 70%);
+  background: transparent;
 }
 
 body.no-scroll { overflow: hidden; }

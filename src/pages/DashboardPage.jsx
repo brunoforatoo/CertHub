@@ -65,7 +65,7 @@ export default function DashboardPage() {
         <StatCard icon={FileBadge} label="Certificados" value={stats.totalCertificates} to="/certificados" />
         <StatCard icon={FolderOpen} label="Categorias" value={stats.totalCategories} to="/categorias" />
         <StatCard icon={Share2} label="Links ativos" value={stats.activeShares} to="/compartilhamentos" />
-        <StatCard icon={Clock} label="Horas certificadas" value={formatHours(stats.totalHours) ?? '0 h'} to="/certificados" />
+        <StatCard icon={Clock} label="Horas certificadas" value={formatHours(stats.totalHours) ?? '0\u00a0h'} to="/certificados" />
       </section>
 
       {certificates.length === 0 ? (

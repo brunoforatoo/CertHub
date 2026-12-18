@@ -98,10 +98,12 @@ const errors = [];
   await page.goto(`${BASE}/certificados/novo`);
   await page.getByLabel('Selecionar arquivo do certificado').setInputFiles(`${OUT}/diploma.png`);
   await page.getByLabel(/^Título/).fill('Bacharelado em Sistemas');
+  await page.getByLabel('Carga horária (horas)').fill('07:30');
   await page.getByRole('button', { name: 'Salvar certificado' }).click();
   await page.waitForURL(/\/certificados\/[A-Za-z0-9]+$/);
   await page.locator('img.viewer__image').waitFor();
-  log('certificado PNG salvo e exibido');
+  await page.getByText(/7\s*h\s*30\s*min/).first().waitFor();
+  log('certificado PNG salvo e exibido; carga horária 07:30 -> 7 h 30 min');
 
   // 6. Upload inválido
   await page.goto(`${BASE}/certificados/novo`);

@@ -28,14 +28,14 @@ describe('CertificateForm', () => {
     const file = new File(['%PDF-1.4'], 'cert.pdf', { type: 'application/pdf' });
     await userEvent.upload(screen.getByLabelText('Selecionar arquivo do certificado'), file);
     await userEvent.type(screen.getByLabelText(/Título/), 'Curso X');
-    await userEvent.type(screen.getByLabelText(/Carga horária/), '12');
+    await userEvent.type(screen.getByLabelText(/Carga horária/), '07:30');
     await userEvent.type(screen.getByLabelText('Início do curso'), '2024-03-10');
     await userEvent.type(screen.getByLabelText('Término do curso'), '2024-06-20');
     await userEvent.selectOptions(screen.getByLabelText('Categoria'), 'c1');
     await userEvent.click(screen.getByRole('button', { name: /salvar/i }));
     expect(onSubmit).toHaveBeenCalledTimes(1);
     const [values, sentFile] = onSubmit.mock.calls[0];
-    expect(values).toMatchObject({ title: 'Curso X', hours: '12', startDate: '2024-03-10', endDate: '2024-06-20', categoryId: 'c1' });
+    expect(values).toMatchObject({ title: 'Curso X', hours: '07:30', startDate: '2024-03-10', endDate: '2024-06-20', categoryId: 'c1' });
     expect(sentFile.name).toBe('cert.pdf');
   });
 });

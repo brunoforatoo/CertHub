@@ -1,5 +1,5 @@
 import { LIMITS } from './constants';
-import { parseISODate } from './format';
+import { parseISODate, parseHours } from './format';
 
 export function parseTags(input = '') {
   const seen = new Set();
@@ -32,9 +32,9 @@ export function validateCertificateForm(values) {
     errors.endDate = 'O término deve ser igual ou posterior ao início.';
   }
 
-  if (values.hours !== '' && values.hours != null) {
-    const hours = Number(values.hours);
-    if (!Number.isFinite(hours) || hours < 0 || hours > 100000) errors.hours = 'Carga horária inválida.';
+  const hours = parseHours(values.hours);
+  if (hours != null && (!Number.isFinite(hours) || hours < 0 || hours > 100000)) {
+    errors.hours = 'Use horas (40) ou horas e minutos (07:30).';
   }
 
   if ((values.description?.length ?? 0) > LIMITS.description) {
@@ -50,7 +50,11 @@ export function toCertificateData(values) {
     title: values.title.trim(),
     startDate: values.startDate || null,
     endDate: values.endDate || null,
-    hours: values.hours === '' || values.hours == null ? null : Number(values.hours),
+    // Guardado em horas decimais, arredondado ao minuto (07:30 → 7.5).
+    hours: (() => {
+      const hours = parseHours(values.hours);
+      return hours == null ? null : Math.round(hours * 60) / 60;
+    })(),
     description: description || null,
     categoryId: values.categoryId || null,
     tags: parseTags(values.tags),

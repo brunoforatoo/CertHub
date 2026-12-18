@@ -36,9 +36,43 @@ export function formatFileSize(bytes) {
   return `${value.toLocaleString('pt-BR', { maximumFractionDigits: exp === 0 ? 0 : 1 })} ${units[exp]}`;
 }
 
+// Espaço que não quebra linha, para "7 h 30 min" não se separar.
+const NBSP = '\u00a0';
+
+/** Divide horas decimais em horas e minutos inteiros (7.5 → 7 h e 30 min). */
+function splitHours(hours) {
+  const totalMinutes = Math.round(Number(hours) * 60);
+  return { h: Math.floor(totalMinutes / 60), m: totalMinutes % 60 };
+}
+
+/** Carga horária para exibir: "40 h" ou "7 h 30 min". */
 export function formatHours(hours) {
-  if (hours == null || hours === '') return null;
-  return `${Number(hours).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}\u00a0h`; // espaço que não quebra linha
+  if (hours == null || hours === '' || !Number.isFinite(Number(hours))) return null;
+  const { h, m } = splitHours(hours);
+  const base = `${h.toLocaleString('pt-BR')}${NBSP}h`;
+  return m ? `${base}${NBSP}${m}${NBSP}min` : base;
+}
+
+/**
+ * Lê a carga horária digitada: "40", "7,5", "7.5", "07:30", "7h30", "7h" ou "7 h 30 min".
+ * Retorna as horas em número decimal, null se vazio, ou NaN se inválido.
+ */
+export function parseHours(input) {
+  if (input == null) return null;
+  const text = String(input).trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!text) return null;
+  const decimal = text.match(/^(\d+)(?:[.,](\d+))?$/);
+  if (decimal) return Number(`${decimal[1]}.${decimal[2] ?? 0}`);
+  const clock = text.match(/^(\d+):([0-5]\d)$/) || text.match(/^(\d+) ?h(?: ?([0-5]?\d) ?(?:min|m)?)?$/);
+  if (clock) return Number(clock[1]) + Number(clock[2] ?? 0) / 60;
+  return Number.NaN;
+}
+
+/** Converte horas decimais para o campo do formulário: 40 → "40", 7.5 → "7:30". */
+export function hoursToInput(hours) {
+  if (hours == null || hours === '' || !Number.isFinite(Number(hours))) return '';
+  const { h, m } = splitHours(hours);
+  return m ? `${h}:${String(m).padStart(2, '0')}` : String(h);
 }
 
 export function fileTypeLabel(contentType) {

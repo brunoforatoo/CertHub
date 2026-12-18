@@ -23,6 +23,10 @@ describe('validateCertificateForm', () => {
   it('valida carga horária', () => {
     expect(validateCertificateForm({ ...valid, hours: '-1' }).hours).toBeDefined();
     expect(validateCertificateForm({ ...valid, hours: '40' }).hours).toBeUndefined();
+    expect(validateCertificateForm({ ...valid, hours: '07:30' }).hours).toBeUndefined();
+    expect(validateCertificateForm({ ...valid, hours: '7:90' }).hours).toBeDefined();
+    expect(toCertificateData({ ...valid, hours: '07:30' }).hours).toBe(7.5);
+    expect(toCertificateData({ ...valid, hours: '1:20' }).hours).toBeCloseTo(1 + 1 / 3);
   });
 });
 

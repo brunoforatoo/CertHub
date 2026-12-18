@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseISODate, formatFileSize, isExpired, todayISO, normalizeText, formatHours, formatPeriod, formatDate } from './format';
+import { parseISODate, formatFileSize, isExpired, todayISO, normalizeText, formatHours, formatPeriod, formatDate, parseHours, hoursToInput } from './format';
 
 describe('format', () => {
   it('interpreta datas ISO sem deslocamento de fuso', () => {
@@ -30,7 +30,32 @@ describe('format', () => {
   it('formata horas', () => {
     expect(formatHours(null)).toBeNull();
     expect(formatHours(40)).toBe('40\u00a0h');
-    expect(formatHours(2.5)).toBe('2,5\u00a0h');
+    expect(formatHours(2.5)).toBe('2\u00a0h\u00a030\u00a0min');
+    expect(formatHours(7 + 20 / 60)).toBe('7\u00a0h\u00a020\u00a0min');
+    expect(formatHours(0.75)).toBe('0\u00a0h\u00a045\u00a0min');
+    expect(formatHours(3200)).toBe('3.200\u00a0h');
+  });
+
+  it('lê horas e minutos digitados', () => {
+    expect(parseHours('')).toBeNull();
+    expect(parseHours('40')).toBe(40);
+    expect(parseHours('7,5')).toBe(7.5);
+    expect(parseHours('7.5')).toBe(7.5);
+    expect(parseHours('07:30')).toBe(7.5);
+    expect(parseHours('7h30')).toBe(7.5);
+    expect(parseHours('7 h 30 min')).toBe(7.5);
+    expect(parseHours('7h')).toBe(7);
+    expect(parseHours('0:45')).toBe(0.75);
+    expect(parseHours('7:75')).toBeNaN();
+    expect(parseHours('sete')).toBeNaN();
+    expect(parseHours('-1')).toBeNaN();
+  });
+
+  it('converte horas para o campo do formulário', () => {
+    expect(hoursToInput(null)).toBe('');
+    expect(hoursToInput(40)).toBe('40');
+    expect(hoursToInput(7.5)).toBe('7:30');
+    expect(hoursToInput(7 + 5 / 60)).toBe('7:05');
   });
 
   it('formata o período do curso', () => {

@@ -5,13 +5,14 @@ import Button from '../ui/Button';
 import FileDropzone from './FileDropzone';
 import { LIMITS } from '../../utils/constants';
 import { validateCertificateForm } from '../../utils/validation';
+import { hoursToInput } from '../../utils/format';
 
 export function certificateToFormValues(cert) {
   return {
     title: cert?.title ?? '',
     startDate: cert?.startDate ?? '',
     endDate: cert?.endDate ?? '',
-    hours: cert?.hours ?? '',
+    hours: hoursToInput(cert?.hours),
     description: cert?.description ?? '',
     categoryId: cert?.categoryId ?? '',
     tags: (cert?.tags ?? []).join(', '),
@@ -72,8 +73,8 @@ export default function CertificateForm({
               </select>
             )}
           </Field>
-          <Field label="Carga horária (horas)" error={errors.hours}>
-            {(p) => <input {...p} type="number" min="0" step="0.5" inputMode="decimal" value={values.hours} onChange={update('hours')} />}
+          <Field label="Carga horária (horas)" error={errors.hours} hint="Ex.: 40 ou 07:30">
+            {(p) => <input {...p} inputMode="text" autoComplete="off" maxLength={12} placeholder="Ex.: 07:30" value={values.hours} onChange={update('hours')} />}
           </Field>
           <Field label="Início do curso" error={errors.startDate}>
             {(p) => <input {...p} type="date" value={values.startDate} onChange={update('startDate')} />}
